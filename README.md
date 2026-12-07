@@ -7,6 +7,21 @@ programs, each with built-in checks that print PASS or FAIL.
 Open **`index.html`** in a browser. Click a tile to open its lesson. The progress bar shows what's done and what's left.
 Progress is saved to the Google Sheet tracker (or, before the sheet is connected, in your browser).
 
+## On the phone
+
+The page is online at **<https://sudharayarao.dev/java-hands-on/>** (GitHub Pages, repo `sudharayarao/java-hands-on`).
+The public copy doesn't include the Sheet URL, so on each new phone or browser, open this link **once**.
+It saves the URL in that browser, and progress then syncs with the same Sheet:
+
+```
+https://sudharayarao.dev/java-hands-on/?api=<the Apps Script /exec URL>
+```
+
+(If you set an `ACCESS_KEY`, add `&key=<passphrase>`.) Read the lessons and tick exercises on the phone; write and run the code on the laptop.
+
+After changing anything here, publish it again with `python tools/publish.py`. It copies this folder to the
+public repo, leaving out `progress.json` and the Sheet URL.
+
 ## How to do an exercise
 
 1. Open a tile, read the comic and the example, then go to **5 · Practice**.
