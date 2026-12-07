@@ -53,7 +53,8 @@ def main():
     if subprocess.run(["git", "-C", str(SITE), "diff", "--cached", "--quiet"]).returncode == 0:
         print("Nothing changed since the last publish.")
         return
-    git("commit", "-m", sys.argv[1] if len(sys.argv) > 1 else "Update the labs")
+    msg = sys.argv[1] if len(sys.argv) > 1 else "Update the labs"
+    git("commit", "-m", msg + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
     git("push", "-u", "origin", "HEAD:main")
     print("Published. Live in about a minute: https://sudharayarao.dev/java-hands-on/")
 
