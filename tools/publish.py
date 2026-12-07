@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish the labs to GitHub Pages: https://sudharayarao.github.io/java-hands-on/
+"""Publish the labs to GitHub Pages: https://sudharayarao.dev/java-hands-on/
 
     python tools/publish.py
 
@@ -31,6 +31,9 @@ def git(*args):
 def main():
     if not (SITE / ".git").exists():
         subprocess.run(["git", "clone", REPO, str(SITE)], check=True)
+        # push as the gh login (sudharayarao), not whatever account Windows' credential manager has saved
+        git("config", "--local", "credential.helper", "")
+        git("config", "--local", "--add", "credential.helper", "!gh auth git-credential")
     if subprocess.run(["git", "-C", str(SITE), "rev-parse", "-q", "--verify", "HEAD"], capture_output=True).returncode == 0:
         git("pull", "--ff-only")  # (a brand-new empty repo has nothing to pull)
     for p in SITE.iterdir():  # mirror: remove what's gone, then copy everything fresh
@@ -52,7 +55,7 @@ def main():
         return
     git("commit", "-m", sys.argv[1] if len(sys.argv) > 1 else "Update the labs")
     git("push", "-u", "origin", "HEAD:main")
-    print("Published. Live in about a minute: https://sudharayarao.github.io/java-hands-on/")
+    print("Published. Live in about a minute: https://sudharayarao.dev/java-hands-on/")
 
 
 if __name__ == "__main__":
