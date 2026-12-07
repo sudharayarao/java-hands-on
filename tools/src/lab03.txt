@@ -1,0 +1,111 @@
+=== Ex1_EvenOdd
+// TITLE: Even or odd?
+// TASK: isEven(n) returns true when n is even. Works for negative numbers too.
+// HINT: n % 2 is the remainder after dividing by 2.
+public class Ex1_EvenOdd {
+
+    static boolean isEven(int n) {
+        //>>
+        return n % 2 == 0;
+        //<< return false;
+    }
+
+    static void tests() {
+        check("isEven(4)", isEven(4), true);
+        check("isEven(7)", isEven(7), false);
+        check("isEven(0)", isEven(0), true);
+        check("isEven(-4)", isEven(-4), true);
+        check("isEven(-3)", isEven(-3), false);
+    }
+}
+=== Ex2_SecondsToClock
+// TITLE: Seconds to a clock
+// TASK: toClock(3725) returns "1:02:05" (hours:minutes:seconds, minutes and seconds always 2 digits).
+// HINT: hours = s / 3600, minutes = (s % 3600) / 60, seconds = s % 60. String.format("%d:%02d:%02d", h, m, s)
+public class Ex2_SecondsToClock {
+
+    static String toClock(int totalSeconds) {
+        //>>
+        int h = totalSeconds / 3600;
+        int m = (totalSeconds % 3600) / 60;
+        int s = totalSeconds % 60;
+        return String.format("%d:%02d:%02d", h, m, s);
+        //<< return "";
+    }
+
+    static void tests() {
+        check("toClock(3725)", toClock(3725), "1:02:05");
+        check("toClock(59)", toClock(59), "0:00:59");
+        check("toClock(36000)", toClock(36000), "10:00:00");
+    }
+}
+=== Ex3_PlusPlusPuzzle
+// TITLE: The ++ puzzle (predict, don't run)
+// TASK: Read this code and work out a, b and x at the end, WITHOUT running it:
+// TASK:     int x = 5;
+// TASK:     int a = x++;   // post-increment
+// TASK:     int b = ++x;   // pre-increment
+// TASK: Return your answer as new int[]{a, b, x}.
+// HINT: x++ hands over the OLD value, then adds 1. ++x adds 1 first, then hands over the NEW value.
+public class Ex3_PlusPlusPuzzle {
+
+    static int[] predict() {
+        //>>
+        return new int[]{5, 7, 7};
+        //<< return new int[]{0, 0, 0};
+    }
+
+    static void tests() {
+        check("{a, b, x}", java.util.Arrays.toString(predict()), "[5, 7, 7]");
+    }
+}
+=== Ex4_DigitSum
+// TITLE: Add up the digits
+// TASK: digitSum(1234) returns 10 (1+2+3+4). digitSum(0) returns 0. n is never negative.
+// HINT: n % 10 is the last digit; n / 10 drops the last digit. Repeat while n > 0.
+public class Ex4_DigitSum {
+
+    static int digitSum(int n) {
+        //>>
+        int sum = 0;
+        while (n > 0) {
+            sum += n % 10;
+            n /= 10;
+        }
+        return sum;
+        //<< return -1;
+    }
+
+    static void tests() {
+        check("digitSum(1234)", digitSum(1234), 10);
+        check("digitSum(9)", digitSum(9), 9);
+        check("digitSum(0)", digitSum(0), 0);
+        check("digitSum(9999)", digitSum(9999), 36);
+    }
+}
+=== Ex5_MakeChange
+// TITLE: Boss: make change
+// TASK: change(cents) returns the fewest coins as {quarters, dimes, nickels, pennies}.
+// TASK: change(87) returns {3, 1, 0, 2}: 3x25 + 1x10 + 0x5 + 2x1 = 87.
+// HINT: Use / to count coins of one size, then % to keep what's left over.
+public class Ex5_MakeChange {
+
+    static int[] change(int cents) {
+        //>>
+        int q = cents / 25;
+        cents %= 25;
+        int d = cents / 10;
+        cents %= 10;
+        int n = cents / 5;
+        int p = cents % 5;
+        return new int[]{q, d, n, p};
+        //<< return new int[]{0, 0, 0, 0};
+    }
+
+    static void tests() {
+        check("change(87)", java.util.Arrays.toString(change(87)), "[3, 1, 0, 2]");
+        check("change(0)", java.util.Arrays.toString(change(0)), "[0, 0, 0, 0]");
+        check("change(99)", java.util.Arrays.toString(change(99)), "[3, 2, 0, 4]");
+        check("change(30)", java.util.Arrays.toString(change(30)), "[1, 0, 1, 0]");
+    }
+}

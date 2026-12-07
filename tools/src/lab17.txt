@@ -1,0 +1,136 @@
+=== Ex1_SortDescending
+// TITLE: Sort biggest first
+// TASK: sortedDesc(nums) returns a NEW list sorted from biggest to smallest. Don't change nums.
+// HINT: List<Integer> out = new ArrayList<>(nums);  out.sort(Comparator.reverseOrder());
+import java.util.*;
+
+public class Ex1_SortDescending {
+
+    static List<Integer> sortedDesc(List<Integer> nums) {
+        //>>
+        List<Integer> out = new ArrayList<>(nums);
+        out.sort(Comparator.reverseOrder());
+        return out;
+        //<< return new ArrayList<>(nums);
+    }
+
+    static void tests() {
+        check("[3, 9, 1, 7]", sortedDesc(List.of(3, 9, 1, 7)), "[9, 7, 3, 1]");
+        check("[]", sortedDesc(List.of()), "[]");
+    }
+}
+=== Ex2_SortByLength
+// TITLE: Sort by length, then A-Z
+// TASK: byLength(words) returns a new list sorted shortest first; words of the same length go alphabetically.
+// HINT: Comparator.comparing(String::length).thenComparing(Comparator.naturalOrder())
+import java.util.*;
+
+public class Ex2_SortByLength {
+
+    static List<String> byLength(List<String> words) {
+        //>>
+        List<String> out = new ArrayList<>(words);
+        out.sort(Comparator.comparing(String::length).thenComparing(Comparator.naturalOrder()));
+        return out;
+        //<< return new ArrayList<>(words);
+    }
+
+    static void tests() {
+        check("words", byLength(List.of("pear", "fig", "banana", "kiwi", "date", "apple")),
+                "[fig, date, kiwi, pear, apple, banana]");
+    }
+}
+=== Ex3_ComparableStudent
+// TITLE: Comparable: teach a class how to sort itself
+// TASK: Student implements Comparable<Student>. compareTo puts HIGHER marks first; equal marks go by name A-Z.
+// TASK: ranking(students) sorts a copy and returns just the names.
+// HINT: compareTo returns negative if this comes first, positive if other comes first, 0 if equal.
+// HINT: Integer.compare(other.marks, this.marks) gives "higher first".
+import java.util.*;
+
+public class Ex3_ComparableStudent {
+
+    static class Student implements Comparable<Student> {
+        String name;
+        int marks;
+        Student(String name, int marks) { this.name = name; this.marks = marks; }
+
+        public int compareTo(Student other) {
+            //>>
+            if (marks != other.marks) return Integer.compare(other.marks, marks);
+            return name.compareTo(other.name);
+            //<< return 0;
+        }
+    }
+
+    static List<String> ranking(List<Student> students) {
+        List<Student> copy = new ArrayList<>(students);
+        Collections.sort(copy);
+        List<String> names = new ArrayList<>();
+        for (Student s : copy) names.add(s.name);
+        return names;
+    }
+
+    static void tests() {
+        List<Student> s = List.of(new Student("Ravi", 72), new Student("Ana", 91), new Student("Mei", 72), new Student("Joe", 85));
+        check("ranking", ranking(s), "[Ana, Joe, Mei, Ravi]");
+    }
+}
+=== Ex4_TopN
+// TITLE: Top N by count
+// TASK: topN(counts, n) returns the n keys with the biggest counts; ties alphabetically. If n is more than
+// TASK: the number of keys, return them all.
+// HINT: Sort a list of the keys with a comparator that looks up counts.get(key). Then subList(0, Math.min(n, size)).
+import java.util.*;
+
+public class Ex4_TopN {
+
+    static List<String> topN(Map<String, Integer> counts, int n) {
+        //>>
+        List<String> keys = new ArrayList<>(counts.keySet());
+        keys.sort(Comparator.comparing((String k) -> counts.get(k)).reversed().thenComparing(Comparator.naturalOrder()));
+        return new ArrayList<>(keys.subList(0, Math.min(n, keys.size())));
+        //<< return new ArrayList<>();
+    }
+
+    static void tests() {
+        Map<String, Integer> c = Map.of("java", 9, "sql", 12, "spark", 9, "kafka", 3);
+        check("top 3", topN(c, 3), "[sql, java, spark]");
+        check("top 1", topN(c, 1), "[sql]");
+        check("top 10", topN(c, 10), "[sql, java, spark, kafka]");
+    }
+}
+=== Ex5_Leaderboard
+// TITLE: Boss: leaderboard
+// TASK: Each line is "player,points". A player can appear many times; add up their points.
+// TASK: leaderboard(lines) returns lines like "1. Ana (250)", highest total first, ties by name A-Z.
+// HINT: First a Map (merge) for the totals, then sort the entries, then number them.
+import java.util.*;
+
+public class Ex5_Leaderboard {
+
+    static List<String> leaderboard(List<String> lines) {
+        //>>
+        Map<String, Integer> totals = new HashMap<>();
+        for (String line : lines) {
+            String[] p = line.split(",");
+            totals.merge(p[0].trim(), Integer.parseInt(p[1].trim()), Integer::sum);
+        }
+        List<Map.Entry<String, Integer>> entries = new ArrayList<>(totals.entrySet());
+        entries.sort(Map.Entry.<String, Integer>comparingByValue().reversed()
+                .thenComparing(Map.Entry.comparingByKey()));
+        List<String> out = new ArrayList<>();
+        int rank = 1;
+        for (Map.Entry<String, Integer> e : entries) {
+            out.add(rank++ + ". " + e.getKey() + " (" + e.getValue() + ")");
+        }
+        return out;
+        //<< return new ArrayList<>();
+    }
+
+    static void tests() {
+        List<String> scores = List.of("Ana,100", "Ben,80", "Ana,150", "Cy,120", "Ben,90", "Dee,250");
+        check("leaderboard", leaderboard(scores), "[1. Ana (250), 2. Dee (250), 3. Ben (170), 4. Cy (120)]");
+        check("empty", leaderboard(List.of()), "[]");
+    }
+}

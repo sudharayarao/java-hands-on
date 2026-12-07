@@ -1,0 +1,122 @@
+=== Ex1_AreaMethods
+// TITLE: Write your own methods
+// TASK: circleArea(r) returns pi * r * r.  rectangleArea(w, h) returns w * h.
+// HINT: Math.PI is pi. A method's return type (double) says what it hands back.
+public class Ex1_AreaMethods {
+
+    static double circleArea(double r) {
+        //>>
+        return Math.PI * r * r;
+        //<< return 0;
+    }
+
+    static double rectangleArea(double w, double h) {
+        //>>
+        return w * h;
+        //<< return 0;
+    }
+
+    static void tests() {
+        check("circleArea(1)", String.format("%.2f", circleArea(1)), "3.14");
+        check("circleArea(2)", String.format("%.2f", circleArea(2)), "12.57");
+        check("rectangleArea(3, 4.5)", rectangleArea(3, 4.5), 13.5);
+    }
+}
+=== Ex2_Overloading
+// TITLE: Same name, different parameters
+// TASK: Fill in the three add methods. Java picks one by the arguments you pass (that's overloading):
+// TASK:   add(2, 3) -> 5     add(1, 2, 3) -> 6     add("Ja", "va") -> "Java"
+public class Ex2_Overloading {
+
+    static int add(int a, int b) {
+        //>>
+        return a + b;
+        //<< return 0;
+    }
+
+    static int add(int a, int b, int c) {
+        //>>
+        return a + b + c;
+        //<< return 0;
+    }
+
+    static String add(String a, String b) {
+        //>>
+        return a + b;
+        //<< return "";
+    }
+
+    static void tests() {
+        check("add(2, 3)", add(2, 3), 5);
+        check("add(1, 2, 3)", add(1, 2, 3), 6);
+        check("add(\"Ja\", \"va\")", add("Ja", "va"), "Java");
+    }
+}
+=== Ex3_PassByValue
+// TITLE: Pass-by-value puzzle (predict, don't run)
+// TASK: Read this code and work out what it prints, WITHOUT running it:
+// TASK:     static void change(int x, int[] arr) { x = 99; arr[0] = 99; }
+// TASK:     int x = 5;  int[] arr = {5};
+// TASK:     change(x, arr);
+// TASK:     System.out.println("x=" + x + ", arr[0]=" + arr[0]);
+// TASK: Return the printed text from predict().
+// HINT: Java copies the VALUE into the parameter. For an array, the value copied is the address of the same array.
+public class Ex3_PassByValue {
+
+    static String predict() {
+        //>>
+        return "x=5, arr[0]=99";
+        //<< return "x=?, arr[0]=?";
+    }
+
+    static void tests() {
+        check("what it prints", predict(), "x=5, arr[0]=99");
+    }
+}
+=== Ex4_RecursivePower
+// TITLE: Recursion: power
+// TASK: power(base, exp) returns base to the power exp, using RECURSION (the method calls itself). exp >= 0.
+// TASK: power(2, 10) -> 1024, power(5, 0) -> 1.
+// HINT: Base case: exp == 0 returns 1. Otherwise: base * power(base, exp - 1).
+public class Ex4_RecursivePower {
+
+    static long power(int base, int exp) {
+        //>>
+        if (exp == 0) return 1;
+        return base * power(base, exp - 1);
+        //<< return 0;
+    }
+
+    static void tests() {
+        check("power(2, 10)", power(2, 10), 1024);
+        check("power(5, 0)", power(5, 0), 1);
+        check("power(3, 4)", power(3, 4), 81);
+        check("power(10, 12)", power(10, 12), 1000000000000L);
+    }
+}
+=== Ex5_FastFibonacci
+// TITLE: Boss: fast Fibonacci (memoization)
+// TASK: fib(0)=0, fib(1)=1, fib(n)=fib(n-1)+fib(n-2). fib(10)=55.
+// TASK: Plain recursion is far too slow for fib(90). Remember answers you've already worked out (memoize).
+// HINT: static long[] memo = new long[100];  If memo[n] != 0 return it; otherwise work it out, store it, return it.
+public class Ex5_FastFibonacci {
+
+    static long[] memo = new long[100];
+
+    static long fib(int n) {
+        //>>
+        if (n < 2) return n;
+        if (memo[n] != 0) return memo[n];
+        memo[n] = fib(n - 1) + fib(n - 2);
+        return memo[n];
+        //<< return -1;
+    }
+
+    static void tests() {
+        check("fib(0)", fib(0), 0);
+        check("fib(1)", fib(1), 1);
+        check("fib(10)", fib(10), 55);
+        check("fib(50)", fib(50), 12586269025L);
+        check("fib(90)", fib(90), 2880067194370816120L);
+    }
+}

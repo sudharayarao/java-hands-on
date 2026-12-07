@@ -1,0 +1,128 @@
+=== Ex1_Initials
+// TITLE: Initials
+// TASK: initials("ada lovelace") returns "AL". Extra spaces between or around words don't matter.
+// HINT: name.trim().split("\\s+") splits on any run of spaces. word.charAt(0), Character.toUpperCase(...)
+public class Ex1_Initials {
+
+    static String initials(String name) {
+        //>>
+        StringBuilder sb = new StringBuilder();
+        for (String word : name.trim().split("\\s+")) {
+            sb.append(Character.toUpperCase(word.charAt(0)));
+        }
+        return sb.toString();
+        //<< return "";
+    }
+
+    static void tests() {
+        check("initials(\"ada lovelace\")", initials("ada lovelace"), "AL");
+        check("initials(\"grace brewster hopper\")", initials("grace brewster hopper"), "GBH");
+        check("initials(\"  alan   turing \")", initials("  alan   turing "), "AT");
+    }
+}
+=== Ex2_CountVowels
+// TITLE: Count the vowels
+// TASK: countVowels(s) counts a, e, i, o, u in upper or lower case. countVowels("Java Rocks") is 3.
+// HINT: Loop over s.toLowerCase().toCharArray() and check "aeiou".indexOf(c) >= 0
+public class Ex2_CountVowels {
+
+    static int countVowels(String s) {
+        //>>
+        int count = 0;
+        for (char c : s.toLowerCase().toCharArray()) {
+            if ("aeiou".indexOf(c) >= 0) count++;
+        }
+        return count;
+        //<< return -1;
+    }
+
+    static void tests() {
+        check("countVowels(\"Java Rocks\")", countVowels("Java Rocks"), 3);
+        check("countVowels(\"AEIOU\")", countVowels("AEIOU"), 5);
+        check("countVowels(\"rhythm\")", countVowels("rhythm"), 0);
+        check("countVowels(\"\")", countVowels(""), 0);
+    }
+}
+=== Ex3_Palindrome
+// TITLE: Palindrome check
+// TASK: isPalindrome(s) is true when s reads the same backwards, ignoring case and anything that isn't a letter or digit.
+// TASK: "Race car" -> true, "A man, a plan, a canal: Panama" -> true, "Java" -> false.
+// HINT: Keep only Character.isLetterOrDigit(c) characters (lowercased) in a StringBuilder, then compare it with its .reverse().
+public class Ex3_Palindrome {
+
+    static boolean isPalindrome(String s) {
+        //>>
+        StringBuilder clean = new StringBuilder();
+        for (char c : s.toCharArray()) {
+            if (Character.isLetterOrDigit(c)) clean.append(Character.toLowerCase(c));
+        }
+        String forward = clean.toString();
+        return forward.equals(clean.reverse().toString());
+        //<< return false;
+    }
+
+    static void tests() {
+        check("\"Race car\"", isPalindrome("Race car"), true);
+        check("\"A man, a plan, a canal: Panama\"", isPalindrome("A man, a plan, a canal: Panama"), true);
+        check("\"Java\"", isPalindrome("Java"), false);
+        check("\"x\"", isPalindrome("x"), true);
+    }
+}
+=== Ex4_Compress
+// TITLE: Squeeze repeated letters
+// TASK: compress("aaabccdddd") returns "a3b1c2d4": each letter followed by how many times it repeats in a row.
+// TASK: compress("") returns "".
+// HINT: Walk the string with an index; count while the next char is the same. Append to a StringBuilder (not String +=).
+public class Ex4_Compress {
+
+    static String compress(String s) {
+        //>>
+        StringBuilder sb = new StringBuilder();
+        int i = 0;
+        while (i < s.length()) {
+            char c = s.charAt(i);
+            int run = 0;
+            while (i < s.length() && s.charAt(i) == c) {
+                run++;
+                i++;
+            }
+            sb.append(c).append(run);
+        }
+        return sb.toString();
+        //<< return "?";
+    }
+
+    static void tests() {
+        check("compress(\"aaabccdddd\")", compress("aaabccdddd"), "a3b1c2d4");
+        check("compress(\"abc\")", compress("abc"), "a1b1c1");
+        check("compress(\"zz\")", compress("zz"), "z2");
+        check("compress(\"\")", compress(""), "");
+    }
+}
+=== Ex5_CanBuild
+// TITLE: Boss: can I build the word? (Karat favourite)
+// TASK: canBuild(word, letters) is true when word can be spelled using the letters, each letter used at most once.
+// TASK: canBuild("cat", "tacx") -> true;  canBuild("cool", "cola") -> false (only one o).  Lowercase a-z only.
+// HINT: int[] count = new int[26]; count letters with count[c - 'a']++, then use them up for the word.
+// HINT: If any count goes below 0, the answer is false.
+public class Ex5_CanBuild {
+
+    static boolean canBuild(String word, String letters) {
+        //>>
+        int[] count = new int[26];
+        for (char c : letters.toCharArray()) count[c - 'a']++;
+        for (char c : word.toCharArray()) {
+            if (--count[c - 'a'] < 0) return false;
+        }
+        return true;
+        //<< return false;
+    }
+
+    static void tests() {
+        check("canBuild(cat, tacx)", canBuild("cat", "tacx"), true);
+        check("canBuild(cool, cola)", canBuild("cool", "cola"), false);
+        check("canBuild(cool, ocolo)", canBuild("cool", "ocolo"), true);
+        check("canBuild(\"\", abc)", canBuild("", "abc"), true);
+        check("canBuild(dog, \"\")", canBuild("dog", ""), false);
+    }
+}

@@ -1,0 +1,203 @@
+=== Ex1_PrivateFields
+// TITLE: Private fields, public methods
+// TASK: Student keeps name and marks private. Finish the getters, and setMarks(m) that only accepts 0..100
+// TASK: (anything else is ignored and the old marks stay).
+// HINT: Encapsulation = the object guards its own data. The check lives inside setMarks.
+public class Ex1_PrivateFields {
+
+    static class Student {
+        private final String name;
+        private int marks;
+
+        Student(String name) {
+            this.name = name;
+        }
+
+        String getName() {
+            //>>
+            return name;
+            //<< return "";
+        }
+
+        int getMarks() {
+            //>>
+            return marks;
+            //<< return -1;
+        }
+
+        void setMarks(int m) {
+            //>>
+            if (m >= 0 && m <= 100) marks = m;
+            //<<
+        }
+    }
+
+    static void tests() {
+        Student s = new Student("Asha");
+        check("getName()", s.getName(), "Asha");
+        check("marks start at 0", s.getMarks(), 0);
+        s.setMarks(88);
+        check("setMarks(88)", s.getMarks(), 88);
+        s.setMarks(150);
+        check("setMarks(150) ignored", s.getMarks(), 88);
+        s.setMarks(-1);
+        check("setMarks(-1) ignored", s.getMarks(), 88);
+    }
+}
+=== Ex2_TicketNumbers
+// TITLE: static: shared by every object
+// TASK: Each new Ticket gets the next number: the first is 1, then 2, then 3...
+// TASK: Ticket.issued (static) counts how many tickets were made in total.
+// HINT: static fields belong to the CLASS, not to one object. In the constructor: issued++; number = issued;
+public class Ex2_TicketNumbers {
+
+    static class Ticket {
+        static int issued = 0;
+        int number;
+
+        Ticket() {
+            //>>
+            issued++;
+            number = issued;
+            //<<
+        }
+    }
+
+    static void tests() {
+        Ticket a = new Ticket(), b = new Ticket(), c = new Ticket();
+        check("first ticket", a.number, 1);
+        check("second ticket", b.number, 2);
+        check("third ticket", c.number, 3);
+        check("Ticket.issued", Ticket.issued, 3);
+    }
+}
+=== Ex3_StaticUtility
+// TITLE: A static utility class
+// TASK: MathUtil has only static methods, so nobody needs to create one (the constructor is private).
+// TASK: clamp(v, lo, hi) keeps v inside lo..hi: clamp(15, 0, 10) -> 10, clamp(-3, 0, 10) -> 0, clamp(5, 0, 10) -> 5.
+// TASK: isBetween(v, lo, hi) is true when lo <= v <= hi.
+public class Ex3_StaticUtility {
+
+    static class MathUtil {
+        private MathUtil() { }
+
+        static int clamp(int v, int lo, int hi) {
+            //>>
+            if (v < lo) return lo;
+            if (v > hi) return hi;
+            return v;
+            //<< return 0;
+        }
+
+        static boolean isBetween(int v, int lo, int hi) {
+            //>>
+            return v >= lo && v <= hi;
+            //<< return false;
+        }
+    }
+
+    static void tests() {
+        check("clamp(15, 0, 10)", MathUtil.clamp(15, 0, 10), 10);
+        check("clamp(-3, 0, 10)", MathUtil.clamp(-3, 0, 10), 0);
+        check("clamp(5, 0, 10)", MathUtil.clamp(5, 0, 10), 5);
+        check("isBetween(10, 0, 10)", MathUtil.isBetween(10, 0, 10), true);
+        check("isBetween(11, 0, 10)", MathUtil.isBetween(11, 0, 10), false);
+    }
+}
+=== Ex4_ImmutableMoney
+// TITLE: An immutable Money class
+// TASK: Money never changes after it is made (like String). plus(other) returns a NEW Money.
+// TASK: toString() shows dollars: new Money(1234) -> "$12.34", new Money(5) -> "$0.05".
+// HINT: private final long cents;   String.format("$%d.%02d", cents / 100, cents % 100)
+public class Ex4_ImmutableMoney {
+
+    static final class Money {
+        private final long cents;
+
+        Money(long cents) {
+            this.cents = cents;
+        }
+
+        long cents() {
+            return cents;
+        }
+
+        Money plus(Money other) {
+            //>>
+            return new Money(cents + other.cents);
+            //<< return this;
+        }
+
+        @Override
+        public String toString() {
+            //>>
+            return String.format("$%d.%02d", cents / 100, cents % 100);
+            //<< return "";
+        }
+    }
+
+    static void tests() {
+        Money a = new Money(1234), b = new Money(5);
+        check("a", a, "$12.34");
+        check("b", b, "$0.05");
+        Money c = a.plus(b);
+        check("a.plus(b)", c, "$12.39");
+        check("a is unchanged", a, "$12.34");
+    }
+}
+=== Ex5_SafeAccount
+// TITLE: Boss: a safe bank account
+// TASK: Each SafeAccount gets an id "ACC-1", "ACC-2"... from a private static counter.
+// TASK: There is no setter for the balance. deposit(amt) needs amt > 0; withdraw(amt) needs 0 < amt <= balance.
+// TASK: Both return true when they worked. getTxCount() counts only successful deposits and withdrawals.
+public class Ex5_SafeAccount {
+
+    static class SafeAccount {
+        private static int nextId = 1;
+        private String id;
+        private long balance;
+        private int txCount;
+
+        SafeAccount() {
+            //>>
+            id = "ACC-" + nextId;
+            nextId++;
+            //<<
+        }
+
+        String getId() { return id; }
+        long getBalance() { return balance; }
+        int getTxCount() { return txCount; }
+
+        boolean deposit(long amt) {
+            //>>
+            if (amt <= 0) return false;
+            balance += amt;
+            txCount++;
+            return true;
+            //<< return false;
+        }
+
+        boolean withdraw(long amt) {
+            //>>
+            if (amt <= 0 || amt > balance) return false;
+            balance -= amt;
+            txCount++;
+            return true;
+            //<< return false;
+        }
+    }
+
+    static void tests() {
+        SafeAccount a = new SafeAccount(), b = new SafeAccount();
+        check("first id", a.getId(), "ACC-1");
+        check("second id", b.getId(), "ACC-2");
+        check("deposit 100", a.deposit(100), true);
+        check("deposit -5 refused", a.deposit(-5), false);
+        check("withdraw 40", a.withdraw(40), true);
+        check("withdraw 61 refused", a.withdraw(61), false);
+        check("balance", a.getBalance(), 60);
+        check("successful transactions", a.getTxCount(), 2);
+        check("b untouched", b.getBalance() + "/" + b.getTxCount(), "0/0");
+    }
+}

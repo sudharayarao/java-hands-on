@@ -1,0 +1,116 @@
+=== Ex1_DeclareVariables
+// TITLE: Four boxes, four types
+// TASK: Inside profile(), declare four variables:
+// TASK:   a String city = "Hyderabad", an int year = 2026, a double price = 49.99, a boolean isFun = true.
+// TASK: Return them joined with "|":   Hyderabad|2026|49.99|true
+// HINT: return city + "|" + year + "|" + price + "|" + isFun;
+public class Ex1_DeclareVariables {
+
+    static String profile() {
+        //>>
+        String city = "Hyderabad";
+        int year = 2026;
+        double price = 49.99;
+        boolean isFun = true;
+        return city + "|" + year + "|" + price + "|" + isFun;
+        //<< return "";
+    }
+
+    static void tests() {
+        check("profile()", profile(), "Hyderabad|2026|49.99|true");
+    }
+}
+=== Ex2_IntVsDouble
+// TITLE: The integer division trap
+// TASK: average(a, b) must return the exact average as a double. average(3, 4) is 3.5, not 3.0.
+// HINT: (a + b) / 2 is int division and drops the .5. Divide by 2.0 instead.
+public class Ex2_IntVsDouble {
+
+    static double average(int a, int b) {
+        //>>
+        return (a + b) / 2.0;
+        //<< return 0;
+    }
+
+    static void tests() {
+        check("average(3, 4)", average(3, 4), 3.5);
+        check("average(2, 4)", average(2, 4), 3.0);
+        check("average(-1, 2)", average(-1, 2), 0.5);
+    }
+}
+=== Ex3_Casting
+// TITLE: Casting between types
+// TASK: toWholeRupees(99.99) returns 99: cast the double to int (casting cuts off the decimals, it doesn't round).
+// TASK: percent(1, 4) returns 25.0: part out of whole as a percentage, as a double.
+// HINT: (int) amount     and     part * 100.0 / whole
+public class Ex3_Casting {
+
+    static int toWholeRupees(double amount) {
+        //>>
+        return (int) amount;
+        //<< return 0;
+    }
+
+    static double percent(int part, int whole) {
+        //>>
+        return part * 100.0 / whole;
+        //<< return 0;
+    }
+
+    static void tests() {
+        check("toWholeRupees(99.99)", toWholeRupees(99.99), 99);
+        check("toWholeRupees(5.0)", toWholeRupees(5.0), 5);
+        check("percent(1, 4)", percent(1, 4), 25.0);
+        check("percent(3, 8)", percent(3, 8), 37.5);
+    }
+}
+=== Ex4_CharMath
+// TITLE: Characters are numbers too
+// TASK: nextLetter('a') returns 'b'.
+// TASK: letterIndex('a') returns 0, letterIndex('c') returns 2 (position in the alphabet, from 0).
+// HINT: (char) (c + 1)     and     c - 'a'
+public class Ex4_CharMath {
+
+    static char nextLetter(char c) {
+        //>>
+        return (char) (c + 1);
+        //<< return ' ';
+    }
+
+    static int letterIndex(char c) {
+        //>>
+        return c - 'a';
+        //<< return -1;
+    }
+
+    static void tests() {
+        check("nextLetter('a')", nextLetter('a'), 'b');
+        check("nextLetter('y')", nextLetter('y'), 'z');
+        check("letterIndex('a')", letterIndex('a'), 0);
+        check("letterIndex('c')", letterIndex('c'), 2);
+        check("letterIndex('z')", letterIndex('z'), 25);
+    }
+}
+=== Ex5_BigMoney
+// TITLE: Boss: the overflow bug
+// TASK: total(amounts) adds up the amounts. Two amounts of 2,000,000,000 must give 4000000000.
+// TASK: An int can only hold up to about 2.1 billion, so keep the running total in a long.
+// HINT: long sum = 0;  then add each amount. (You can loop with: for (int a : amounts) { ... })
+public class Ex5_BigMoney {
+
+    static long total(int[] amounts) {
+        //>>
+        long sum = 0;
+        for (int a : amounts) {
+            sum += a;
+        }
+        return sum;
+        //<< return 0;
+    }
+
+    static void tests() {
+        check("small amounts", total(new int[]{100, 250, -50}), 300);
+        check("no amounts", total(new int[]{}), 0);
+        check("two billion + two billion", total(new int[]{2_000_000_000, 2_000_000_000}), 4000000000L);
+    }
+}

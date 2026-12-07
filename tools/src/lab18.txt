@@ -1,0 +1,157 @@
+=== Ex1_GenericBox
+// TITLE: A box for any type
+// TASK: Box<T> holds one value of ANY type T. Finish get() and isEmpty() (true when the value is null).
+// TASK: new Box<>("tea").get() -> "tea";   new Box<Integer>(null).isEmpty() -> true
+public class Ex1_GenericBox {
+
+    static class Box<T> {
+        private final T value;
+
+        Box(T value) {
+            this.value = value;
+        }
+
+        T get() {
+            //>>
+            return value;
+            //<< return null;
+        }
+
+        boolean isEmpty() {
+            //>>
+            return value == null;
+            //<< return false;
+        }
+    }
+
+    static void tests() {
+        Box<String> s = new Box<>("tea");
+        Box<Integer> n = new Box<>(42);
+        Box<Integer> none = new Box<>(null);
+        check("string box", s.get(), "tea");
+        check("integer box + 1", outcome(() -> n.get() + 1), "43");
+        check("empty box", none.isEmpty(), true);
+        check("full box", s.isEmpty(), false);
+    }
+}
+=== Ex2_PairRecord
+// TITLE: Records: data classes in one line
+// TASK: Pair is a generic record. A record gets its constructor, first(), second(), equals, hashCode and toString for free.
+// TASK: Add swap(), which returns a new Pair with the two values swapped.
+// TASK: new Pair<>("a", 1).swap() -> Pair[first=1, second=a]
+public class Ex2_PairRecord {
+
+    record Pair<A, B>(A first, B second) {
+        Pair<B, A> swap() {
+            //>>
+            return new Pair<>(second, first);
+            //<< return null;
+        }
+    }
+
+    static void tests() {
+        Pair<String, Integer> p = new Pair<>("a", 1);
+        check("toString is free", p, "Pair[first=a, second=1]");
+        check("equals is free", p.equals(new Pair<>("a", 1)), true);
+        check("swap()", p.swap(), "Pair[first=1, second=a]");
+    }
+}
+=== Ex3_GenericMax
+// TITLE: A generic method
+// TASK: maxOf(items) returns the largest item of ANY comparable type (numbers, Strings, ...), or null if the list is empty.
+// TASK: <T extends Comparable<T>> means "T must know how to compareTo another T".
+import java.util.*;
+
+public class Ex3_GenericMax {
+
+    static <T extends Comparable<T>> T maxOf(List<T> items) {
+        //>>
+        T best = null;
+        for (T item : items) {
+            if (best == null || item.compareTo(best) > 0) best = item;
+        }
+        return best;
+        //<< return null;
+    }
+
+    static void tests() {
+        check("numbers", maxOf(List.of(3, 17, 5)), 17);
+        check("strings", maxOf(List.of("pear", "apple", "zucchini", "fig")), "zucchini");
+        check("empty", maxOf(new ArrayList<Integer>()), null);
+    }
+}
+=== Ex4_RecordValidation
+// TITLE: A record that checks its data
+// TASK: Txn(account, cents) is a record. Add a COMPACT constructor that throws IllegalArgumentException:
+// TASK:   "account is required" if account is null or blank;   "amount can't be 0" if cents == 0.
+// TASK: Also add isCredit(): true when cents > 0.
+// HINT: record Txn(String account, long cents) { Txn { if (...) throw ...; } }
+public class Ex4_RecordValidation {
+
+    record Txn(String account, long cents) {
+        //>>
+        Txn {
+            if (account == null || account.isBlank()) throw new IllegalArgumentException("account is required");
+            if (cents == 0) throw new IllegalArgumentException("amount can't be 0");
+        }
+
+        boolean isCredit() {
+            return cents > 0;
+        }
+        //<< boolean isCredit() { return false; }
+    }
+
+    static void tests() {
+        check("valid", outcome(() -> new Txn("A1", 500)), "Txn[account=A1, cents=500]");
+        check("credit", outcome(() -> new Txn("A1", 500).isCredit()), "true");
+        check("debit", outcome(() -> new Txn("A1", -20).isCredit()), "false");
+        check("blank account", outcome(() -> new Txn(" ", 5)), "IllegalArgumentException: account is required");
+        check("zero amount", outcome(() -> new Txn("A1", 0)), "IllegalArgumentException: amount can't be 0");
+    }
+}
+=== Ex5_GenericCounter
+// TITLE: Boss: a reusable generic counter
+// TASK: Counter<T> counts things of any comparable type T.
+// TASK:   add(item) counts one more;   count(item) returns how many (0 if never added);
+// TASK:   mostCommon(n) returns the n most common items, ties in natural order (A-Z, 1-9).
+import java.util.*;
+
+public class Ex5_GenericCounter {
+
+    static class Counter<T extends Comparable<T>> {
+        private final Map<T, Integer> counts = new HashMap<>();
+
+        void add(T item) {
+            //>>
+            counts.merge(item, 1, Integer::sum);
+            //<<
+        }
+
+        int count(T item) {
+            //>>
+            return counts.getOrDefault(item, 0);
+            //<< return -1;
+        }
+
+        List<T> mostCommon(int n) {
+            //>>
+            List<T> keys = new ArrayList<>(counts.keySet());
+            keys.sort((a, b) -> !counts.get(a).equals(counts.get(b))
+                    ? counts.get(b) - counts.get(a)
+                    : a.compareTo(b));
+            return new ArrayList<>(keys.subList(0, Math.min(n, keys.size())));
+            //<< return new ArrayList<>();
+        }
+    }
+
+    static void tests() {
+        Counter<String> words = new Counter<>();
+        for (String w : "to be or not to be that is".split(" ")) words.add(w);
+        check("count(to)", words.count("to"), 2);
+        check("count(java)", words.count("java"), 0);
+        check("mostCommon(3)", words.mostCommon(3), "[be, to, is]");
+        Counter<Integer> dice = new Counter<>();
+        for (int d : new int[]{6, 2, 6, 3, 2, 6}) dice.add(d);
+        check("dice mostCommon(2)", dice.mostCommon(2), "[6, 2]");
+    }
+}

@@ -1,0 +1,153 @@
+=== Ex1_SafeParse
+// TITLE: Catch a bad number
+// TASK: parseOrZero(s) turns text into an int. If the text is not a number (or is null), return 0 instead of crashing.
+// TASK: "42" -> 42, " 7 " -> 7, "abc" -> 0, "" -> 0, null -> 0.
+// HINT: try { ... Integer.parseInt(s.trim()) ... } catch (NumberFormatException e) { ... }. Check null first.
+public class Ex1_SafeParse {
+
+    static int parseOrZero(String s) {
+        //>>
+        if (s == null) return 0;
+        try {
+            return Integer.parseInt(s.trim());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+        //<< return Integer.parseInt(s);
+    }
+
+    static void tests() {
+        check("\"42\"", outcome(() -> parseOrZero("42")), "42");
+        check("\" 7 \"", outcome(() -> parseOrZero(" 7 ")), "7");
+        check("\"abc\"", outcome(() -> parseOrZero("abc")), "0");
+        check("\"\"", outcome(() -> parseOrZero("")), "0");
+        check("null", outcome(() -> parseOrZero(null)), "0");
+    }
+}
+=== Ex2_FinallyAlwaysRuns
+// TITLE: finally always runs
+// TASK: divideReport(a, b) builds a log. In try: append "result=" + (a / b).
+// TASK: catch ArithmeticException (dividing by zero): append "error". In finally: append ";done".
+// TASK: divideReport(10, 2) -> "result=5;done"   divideReport(1, 0) -> "error;done"
+// HINT: Do the division BEFORE appending anything, or "result=" sneaks into the log before the crash.
+public class Ex2_FinallyAlwaysRuns {
+
+    static String divideReport(int a, int b) {
+        StringBuilder log = new StringBuilder();
+        //>>
+        try {
+            log.append("result=" + (a / b));
+        } catch (ArithmeticException e) {
+            log.append("error");
+        } finally {
+            log.append(";done");
+        }
+        //<<
+        return log.toString();
+    }
+
+    static void tests() {
+        check("divideReport(10, 2)", outcome(() -> divideReport(10, 2)), "result=5;done");
+        check("divideReport(1, 0)", outcome(() -> divideReport(1, 0)), "error;done");
+    }
+}
+=== Ex3_ThrowIt
+// TITLE: Throw your own exceptions
+// TASK: withdraw(balance, amount) returns the new balance, but must refuse bad requests by THROWING:
+// TASK:   amount <= 0      -> throw new IllegalArgumentException("amount must be positive")
+// TASK:   amount > balance -> throw new IllegalStateException("insufficient funds")
+public class Ex3_ThrowIt {
+
+    static long withdraw(long balance, long amount) {
+        //>>
+        if (amount <= 0) throw new IllegalArgumentException("amount must be positive");
+        if (amount > balance) throw new IllegalStateException("insufficient funds");
+        return balance - amount;
+        //<< return balance;
+    }
+
+    static void tests() {
+        check("withdraw(100, 30)", outcome(() -> withdraw(100, 30)), "70");
+        check("withdraw(100, 0)", outcome(() -> withdraw(100, 0)), "IllegalArgumentException: amount must be positive");
+        check("withdraw(100, 101)", outcome(() -> withdraw(100, 101)), "IllegalStateException: insufficient funds");
+    }
+}
+=== Ex4_CustomException
+// TITLE: A custom checked exception
+// TASK: InsufficientFundsException extends Exception (so it is CHECKED: callers must catch or declare it).
+// TASK: Its constructor stores shortBy and passes the message "short by <shortBy>" to super(...).
+// TASK: withdraw(balance, amount) throws it when amount > balance, otherwise returns the new balance.
+// HINT: super(...) must be the FIRST line in the constructor.
+public class Ex4_CustomException {
+
+    static class InsufficientFundsException extends Exception {
+        final long shortBy;
+
+        InsufficientFundsException(long shortBy) {
+            //>>
+            super("short by " + shortBy);
+            this.shortBy = shortBy;
+            //<< this.shortBy = 0;
+        }
+    }
+
+    static long withdraw(long balance, long amount) throws InsufficientFundsException {
+        //>>
+        if (amount > balance) throw new InsufficientFundsException(amount - balance);
+        return balance - amount;
+        //<< return balance;
+    }
+
+    static void tests() {
+        check("withdraw(100, 40)", outcome(() -> withdraw(100, 40)), "60");
+        check("withdraw(100, 130)", outcome(() -> withdraw(100, 130)), "InsufficientFundsException: short by 30");
+        long shortBy = -1;
+        try {
+            withdraw(50, 75);
+        } catch (InsufficientFundsException e) {
+            shortBy = e.shortBy;
+        }
+        check("e.shortBy", shortBy, 25);
+    }
+}
+=== Ex5_FeedReader
+// TITLE: Boss: read a feed, skip the bad lines (Karat style)
+// TASK: text has one "account,amount" per line. sumFeed(text) returns "total=<sum> bad=<count of bad lines>".
+// TASK: A line is bad if it doesn't have exactly 2 parts or the amount isn't a whole number. Blank lines are skipped.
+// TASK: Read it with a BufferedReader in try-with-resources:
+// TASK:   try (BufferedReader in = new BufferedReader(new StringReader(text))) { ... in.readLine() ... }
+// HINT: readLine() returns null at the end. It can throw IOException (checked), so catch it or declare it.
+import java.io.*;
+
+public class Ex5_FeedReader {
+
+    static String sumFeed(String text) {
+        long total = 0;
+        int bad = 0;
+        //>>
+        try (BufferedReader in = new BufferedReader(new StringReader(text))) {
+            String line;
+            while ((line = in.readLine()) != null) {
+                if (line.isBlank()) continue;
+                String[] parts = line.split(",");
+                if (parts.length != 2) { bad++; continue; }
+                try {
+                    total += Long.parseLong(parts[1].trim());
+                } catch (NumberFormatException e) {
+                    bad++;
+                }
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        //<<
+        return "total=" + total + " bad=" + bad;
+    }
+
+    static void tests() {
+        String feed = "A1,100\nB2,250\nA1,abc\n\noops\nC3,-20\nD4,1,2\n";
+        check("mixed feed", outcome(() -> sumFeed(feed)), "total=330 bad=3");
+        check("empty feed", outcome(() -> sumFeed("")), "total=0 bad=0");
+        check("all good", outcome(() -> sumFeed("X,1\nY, 2")), "total=3 bad=0");
+    }
+}

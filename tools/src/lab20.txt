@@ -1,0 +1,174 @@
+=== Ex1_StartAThread
+// TITLE: Start a thread and wait for it
+// TASK: runInThread() starts a new Thread that stores its own name into the result array, waits for it with join(),
+// TASK: and returns what it stored. Name the thread "helper", so the answer is "helper".
+// HINT: Thread t = new Thread(() -> result[0] = Thread.currentThread().getName(), "helper");  t.start();  t.join();
+public class Ex1_StartAThread {
+
+    static String runInThread() throws InterruptedException {
+        String[] result = new String[1];
+        //>>
+        Thread t = new Thread(() -> result[0] = Thread.currentThread().getName(), "helper");
+        t.start();
+        t.join();
+        //<<
+        return result[0];
+    }
+
+    static void tests() {
+        check("runInThread()", outcome(() -> runInThread()), "helper");
+    }
+}
+=== Ex2_AtomicCounter
+// TITLE: Fix a race with AtomicInteger
+// TASK: safeCount(threads, perThread) starts that many threads; each adds 1 to a shared counter perThread times.
+// TASK: It must ALWAYS return threads * perThread. A plain int++ loses updates when threads race.
+// HINT: AtomicInteger counter = new AtomicInteger();  counter.incrementAndGet();  join every thread before reading it.
+import java.util.*;
+import java.util.concurrent.atomic.*;
+
+public class Ex2_AtomicCounter {
+
+    static int safeCount(int threads, int perThread) throws InterruptedException {
+        //>>
+        AtomicInteger counter = new AtomicInteger();
+        List<Thread> all = new ArrayList<>();
+        for (int t = 0; t < threads; t++) {
+            Thread th = new Thread(() -> {
+                for (int i = 0; i < perThread; i++) counter.incrementAndGet();
+            });
+            all.add(th);
+            th.start();
+        }
+        for (Thread th : all) th.join();
+        return counter.get();
+        //<< return 0;
+    }
+
+    static void tests() {
+        check("4 threads x 100000", outcome(() -> safeCount(4, 100_000)), "400000");
+        check("1 thread x 5", outcome(() -> safeCount(1, 5)), "5");
+    }
+}
+=== Ex3_SynchronizedWallet
+// TITLE: synchronized: one thread at a time
+// TASK: Wallet.add(amount) is called by 8 threads at once. Make it add to balance safely with synchronized.
+// TASK: (Without synchronized the total sometimes comes out short. Try it and see!)
+// HINT: synchronized void add(long amount) { balance += amount; }
+import java.util.*;
+
+public class Ex3_SynchronizedWallet {
+
+    static class Wallet {
+        private long balance;
+
+        //>>
+        synchronized void add(long amount) {
+            balance += amount;
+        }
+        //<< void add(long amount) { }
+
+        synchronized long get() {
+            return balance;
+        }
+    }
+
+    static long hammer(Wallet w) throws InterruptedException {
+        List<Thread> all = new ArrayList<>();
+        for (int t = 0; t < 8; t++) {
+            Thread th = new Thread(() -> { for (int i = 0; i < 100_000; i++) w.add(1); });
+            all.add(th);
+            th.start();
+        }
+        for (Thread th : all) th.join();
+        return w.get();
+    }
+
+    static void tests() {
+        check("8 threads x 100000 adds", outcome(() -> hammer(new Wallet())), "800000");
+    }
+}
+=== Ex4_ExecutorSum
+// TITLE: ExecutorService: let a pool do the work
+// TASK: parallelSum(chunks) adds up every number. Submit one Callable per chunk to a fixed thread pool,
+// TASK: then add up the Futures' results. Always shut the pool down.
+// HINT: ExecutorService pool = Executors.newFixedThreadPool(4);  Future<Long> f = pool.submit(() -> ...);  f.get()
+import java.util.*;
+import java.util.concurrent.*;
+
+public class Ex4_ExecutorSum {
+
+    static long parallelSum(List<List<Integer>> chunks) throws Exception {
+        //>>
+        ExecutorService pool = Executors.newFixedThreadPool(4);
+        try {
+            List<Future<Long>> futures = new ArrayList<>();
+            for (List<Integer> chunk : chunks) {
+                futures.add(pool.submit(() -> {
+                    long s = 0;
+                    for (int n : chunk) s += n;
+                    return s;
+                }));
+            }
+            long total = 0;
+            for (Future<Long> f : futures) total += f.get();
+            return total;
+        } finally {
+            pool.shutdown();
+        }
+        //<< return 0;
+    }
+
+    static void tests() {
+        List<List<Integer>> chunks = List.of(List.of(1, 2, 3), List.of(10, 20), List.of(), List.of(100));
+        check("parallelSum", outcome(() -> parallelSum(chunks)), "136");
+        List<List<Integer>> big = new ArrayList<>();
+        for (int c = 0; c < 10; c++) {
+            List<Integer> chunk = new ArrayList<>();
+            for (int i = 1; i <= 1000; i++) chunk.add(i);
+            big.add(chunk);
+        }
+        check("10 chunks of 1..1000", outcome(() -> parallelSum(big)), "5005000");
+    }
+}
+=== Ex5_ParallelWordCount
+// TITLE: Boss: count words across documents in parallel
+// TASK: countWords(docs) counts every word (lowercased, split on spaces) across all documents.
+// TASK: Use an ExecutorService with one task per document, all writing into ONE ConcurrentHashMap with merge().
+// TASK: Wait for every task, then return the result as a TreeMap.
+// HINT: pool.invokeAll(tasks) runs a list of Callables and waits for all of them.
+import java.util.*;
+import java.util.concurrent.*;
+
+public class Ex5_ParallelWordCount {
+
+    static Map<String, Integer> countWords(List<String> docs) throws Exception {
+        //>>
+        ConcurrentHashMap<String, Integer> counts = new ConcurrentHashMap<>();
+        ExecutorService pool = Executors.newFixedThreadPool(4);
+        try {
+            List<Callable<Void>> tasks = new ArrayList<>();
+            for (String doc : docs) {
+                tasks.add(() -> {
+                    for (String w : doc.toLowerCase().split("\\s+")) {
+                        if (!w.isEmpty()) counts.merge(w, 1, Integer::sum);
+                    }
+                    return null;
+                });
+            }
+            for (Future<Void> f : pool.invokeAll(tasks)) f.get();
+        } finally {
+            pool.shutdown();
+        }
+        return new TreeMap<>(counts);
+        //<< return new TreeMap<>();
+    }
+
+    static void tests() {
+        List<String> docs = List.of("the quick fox", "The lazy dog", "the fox jumps", "quick quick");
+        check("3 docs", outcome(() -> countWords(docs)), "{dog=1, fox=2, jumps=1, lazy=1, quick=3, the=3}");
+        List<String> many = new ArrayList<>();
+        for (int i = 0; i < 200; i++) many.add("java java sql");
+        check("200 docs", outcome(() -> countWords(many)), "{java=400, sql=200}");
+    }
+}

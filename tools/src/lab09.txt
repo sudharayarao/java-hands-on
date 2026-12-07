@@ -1,0 +1,212 @@
+=== Ex1_Dog
+// TITLE: Your first class
+// TASK: Finish class Dog: the constructor stores name and age; bark() returns "<name> says Woof!".
+// TASK: new Dog("Rex", 3).bark() -> "Rex says Woof!"
+// HINT: In the constructor: this.name = name;  (this.name is the field, name is the parameter)
+public class Ex1_Dog {
+
+    static class Dog {
+        String name;
+        int age;
+
+        Dog(String name, int age) {
+            //>>
+            this.name = name;
+            this.age = age;
+            //<<
+        }
+
+        String bark() {
+            //>>
+            return name + " says Woof!";
+            //<< return "";
+        }
+    }
+
+    static void tests() {
+        Dog rex = new Dog("Rex", 3);
+        Dog bo = new Dog("Bo", 7);
+        check("rex.bark()", rex.bark(), "Rex says Woof!");
+        check("rex.age", rex.age, 3);
+        check("bo.bark()", bo.bark(), "Bo says Woof!");
+        check("bo.name", bo.name, "Bo");
+    }
+}
+=== Ex2_PointToString
+// TITLE: A nice toString()
+// TASK: Add a toString() method to Point so printing it shows "(x, y)", e.g. "(3, -4)".
+// TASK: Without it, Java prints something like Ex2_PointToString$Point@1b6d3586.
+// HINT: @Override public String toString() { return ...; }
+public class Ex2_PointToString {
+
+    static class Point {
+        int x, y;
+
+        Point(int x, int y) {
+            this.x = x;
+            this.y = y;
+        }
+
+        //>>
+        @Override
+        public String toString() {
+            return "(" + x + ", " + y + ")";
+        }
+        //<<
+    }
+
+    static void tests() {
+        check("new Point(3, -4)", new Point(3, -4), "(3, -4)");
+        check("new Point(0, 0)", "" + new Point(0, 0), "(0, 0)");
+    }
+}
+=== Ex3_ClickCounter
+// TITLE: Each object has its own state
+// TASK: Finish ClickCounter: click() adds 1, reset() goes back to 0, get() returns the count.
+// TASK: Two counters must count separately.
+public class Ex3_ClickCounter {
+
+    static class ClickCounter {
+        private int count;
+
+        void click() {
+            //>>
+            count++;
+            //<<
+        }
+
+        void reset() {
+            //>>
+            count = 0;
+            //<<
+        }
+
+        int get() {
+            //>>
+            return count;
+            //<< return -1;
+        }
+    }
+
+    static void tests() {
+        ClickCounter a = new ClickCounter(), b = new ClickCounter();
+        check("new counter", a.get(), 0);
+        a.click(); a.click(); a.click(); b.click();
+        check("a after 3 clicks", a.get(), 3);
+        check("b after 1 click", b.get(), 1);
+        a.reset();
+        check("a after reset", a.get(), 0);
+        check("b not affected", b.get(), 1);
+    }
+}
+=== Ex4_BankAccount
+// TITLE: Bank account object
+// TASK: Finish Account. deposit(amount) adds money (ignore amounts <= 0).
+// TASK: withdraw(amount) takes money out and returns true, but returns false (and changes nothing)
+// TASK: if the amount is <= 0 or more than the balance.
+public class Ex4_BankAccount {
+
+    static class Account {
+        final String id;
+        long balance;
+
+        Account(String id, long openingBalance) {
+            this.id = id;
+            this.balance = openingBalance;
+        }
+
+        void deposit(long amount) {
+            //>>
+            if (amount > 0) balance += amount;
+            //<<
+        }
+
+        boolean withdraw(long amount) {
+            //>>
+            if (amount <= 0 || amount > balance) return false;
+            balance -= amount;
+            return true;
+            //<< return false;
+        }
+    }
+
+    static void tests() {
+        Account acc = new Account("A1", 100);
+        acc.deposit(50);
+        check("deposit 50", acc.balance, 150);
+        acc.deposit(-10);
+        check("negative deposit ignored", acc.balance, 150);
+        check("withdraw 120 ok", acc.withdraw(120), true);
+        check("balance now 30", acc.balance, 30);
+        check("withdraw 31 refused", acc.withdraw(31), false);
+        check("balance still 30", acc.balance, 30);
+        check("withdraw 0 refused", acc.withdraw(0), false);
+    }
+}
+=== Ex5_ShoppingCart
+// TITLE: Boss: shopping cart
+// TASK: An Item has a name, a price in cents and a quantity. lineTotal() is price * quantity.
+// TASK: Cart holds an array of Items. totalCents() adds up all line totals.
+// TASK: biggestLine() returns the NAME of the item with the largest line total ("" for an empty cart).
+// HINT: Objects working together: Cart loops over items and asks each one for its lineTotal().
+public class Ex5_ShoppingCart {
+
+    static class Item {
+        String name;
+        long priceCents;
+        int qty;
+
+        Item(String name, long priceCents, int qty) {
+            this.name = name;
+            this.priceCents = priceCents;
+            this.qty = qty;
+        }
+
+        long lineTotal() {
+            //>>
+            return priceCents * qty;
+            //<< return 0;
+        }
+    }
+
+    static class Cart {
+        Item[] items;
+
+        Cart(Item[] items) {
+            this.items = items;
+        }
+
+        long totalCents() {
+            //>>
+            long total = 0;
+            for (Item it : items) total += it.lineTotal();
+            return total;
+            //<< return 0;
+        }
+
+        String biggestLine() {
+            //>>
+            String best = "";
+            long bestTotal = -1;
+            for (Item it : items) {
+                if (it.lineTotal() > bestTotal) {
+                    bestTotal = it.lineTotal();
+                    best = it.name;
+                }
+            }
+            return best;
+            //<< return "?";
+        }
+    }
+
+    static void tests() {
+        Cart cart = new Cart(new Item[]{
+                new Item("pen", 150, 4), new Item("book", 1299, 1), new Item("mug", 499, 2)});
+        check("pen line total", cart.items[0].lineTotal(), 600);
+        check("cart total", cart.totalCents(), 2897);
+        check("biggest line", cart.biggestLine(), "book");
+        Cart empty = new Cart(new Item[]{});
+        check("empty cart total", empty.totalCents(), 0);
+        check("empty cart biggest", empty.biggestLine(), "");
+    }
+}

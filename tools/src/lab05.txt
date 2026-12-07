@@ -1,0 +1,135 @@
+=== Ex1_SumToN
+// TITLE: Add 1 to n
+// TASK: sumTo(n) returns 1 + 2 + ... + n. sumTo(0) is 0.
+// HINT: for (int i = 1; i <= n; i++) { total += i; }
+public class Ex1_SumToN {
+
+    static int sumTo(int n) {
+        //>>
+        int total = 0;
+        for (int i = 1; i <= n; i++) {
+            total += i;
+        }
+        return total;
+        //<< return -1;
+    }
+
+    static void tests() {
+        check("sumTo(5)", sumTo(5), 15);
+        check("sumTo(100)", sumTo(100), 5050);
+        check("sumTo(0)", sumTo(0), 0);
+    }
+}
+=== Ex2_Factorial
+// TITLE: Factorial
+// TASK: factorial(5) returns 120 (5*4*3*2*1). factorial(0) is 1. factorial(20) must work too.
+// HINT: Use a long: 20! is too big for an int.
+public class Ex2_Factorial {
+
+    static long factorial(int n) {
+        //>>
+        long result = 1;
+        for (int i = 2; i <= n; i++) {
+            result *= i;
+        }
+        return result;
+        //<< return -1;
+    }
+
+    static void tests() {
+        check("factorial(0)", factorial(0), 1);
+        check("factorial(5)", factorial(5), 120);
+        check("factorial(20)", factorial(20), 2432902008176640000L);
+    }
+}
+=== Ex3_FizzBuzz
+// TITLE: FizzBuzz
+// TASK: fizzBuzz(n) returns the numbers 1..n separated by single spaces, but:
+// TASK:   multiples of 3 become "Fizz", of 5 become "Buzz", of both become "FizzBuzz".
+// TASK: fizzBuzz(5) is "1 2 Fizz 4 Buzz" (no space at the end).
+// HINT: Check "divisible by 15" FIRST. Build the text with a StringBuilder and .strip() at the end.
+public class Ex3_FizzBuzz {
+
+    static String fizzBuzz(int n) {
+        //>>
+        StringBuilder sb = new StringBuilder();
+        for (int i = 1; i <= n; i++) {
+            if (i % 15 == 0) sb.append("FizzBuzz");
+            else if (i % 3 == 0) sb.append("Fizz");
+            else if (i % 5 == 0) sb.append("Buzz");
+            else sb.append(i);
+            sb.append(' ');
+        }
+        return sb.toString().strip();
+        //<< return "";
+    }
+
+    static void tests() {
+        check("fizzBuzz(5)", fizzBuzz(5), "1 2 Fizz 4 Buzz");
+        check("fizzBuzz(15)", fizzBuzz(15), "1 2 Fizz 4 Buzz Fizz 7 8 Fizz Buzz 11 Fizz 13 14 FizzBuzz");
+        check("fizzBuzz(1)", fizzBuzz(1), "1");
+    }
+}
+=== Ex4_CountDigits
+// TITLE: Count digits with while
+// TASK: countDigits(12345) returns 5. countDigits(0) returns 1. countDigits(-907) returns 3.
+// HINT: Make n positive first (Math.abs). Use a while loop that divides by 10. Think about 0 on its own.
+public class Ex4_CountDigits {
+
+    static int countDigits(long n) {
+        //>>
+        n = Math.abs(n);
+        int count = 1;
+        while (n >= 10) {
+            n /= 10;
+            count++;
+        }
+        return count;
+        //<< return -1;
+    }
+
+    static void tests() {
+        check("countDigits(12345)", countDigits(12345), 5);
+        check("countDigits(7)", countDigits(7), 1);
+        check("countDigits(0)", countDigits(0), 1);
+        check("countDigits(-907)", countDigits(-907), 3);
+    }
+}
+=== Ex5_Primes
+// TITLE: Boss: prime numbers
+// TASK: isPrime(n) is true when n > 1 and nothing from 2 up to sqrt(n) divides it.
+// TASK: primesUpTo(20) returns "2 3 5 7 11 13 17 19".
+// HINT: In isPrime, return false as soon as you find a divisor (that's an early exit, like break).
+// HINT: Loop i while i * i <= n. Reuse isPrime inside primesUpTo.
+public class Ex5_Primes {
+
+    static boolean isPrime(int n) {
+        //>>
+        if (n < 2) return false;
+        for (int i = 2; i * i <= n; i++) {
+            if (n % i == 0) return false;
+        }
+        return true;
+        //<< return false;
+    }
+
+    static String primesUpTo(int n) {
+        //>>
+        StringBuilder sb = new StringBuilder();
+        for (int i = 2; i <= n; i++) {
+            if (!isPrime(i)) continue;
+            sb.append(i).append(' ');
+        }
+        return sb.toString().strip();
+        //<< return "";
+    }
+
+    static void tests() {
+        check("isPrime(1)", isPrime(1), false);
+        check("isPrime(2)", isPrime(2), true);
+        check("isPrime(91)", isPrime(91), false);
+        check("isPrime(97)", isPrime(97), true);
+        check("primesUpTo(20)", primesUpTo(20), "2 3 5 7 11 13 17 19");
+        check("primesUpTo(1)", primesUpTo(1), "");
+    }
+}

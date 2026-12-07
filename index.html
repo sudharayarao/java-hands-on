@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java Hands-On Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1d1a24; --paper: #fff8e7; --paper2: #fff1cc; --white: #fff;
+    --sun: #ffd23f; --sky: #5ccfee; --grape: #b99cf0; --mint: #4fdba9; --fire: #ff7a6b;
+    --good: #16a34a; --muted: #6b6475;
+    --shadow: 5px 5px 0 var(--ink);
+    --title: 'Bangers', 'Impact', system-ui, sans-serif;
+    --comic: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive;
+    --body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.5;
+    background-color: var(--paper);
+    background-image: radial-gradient(rgba(29, 26, 36, .09) 1.2px, transparent 1.3px);
+    background-size: 14px 14px;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  code { font-family: var(--mono); font-size: .88em; background: rgba(29,26,36,.08); padding: .05em .35em; border-radius: 4px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 80px; }
+
+  /* ---------- header ---------- */
+  header.hero { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: end; margin-bottom: 18px; }
+  .hero h1 { font-family: var(--title); font-weight: 400; letter-spacing: 1.5px; font-size: clamp(42px, 7vw, 76px); line-height: .9; margin: 0;
+    color: var(--sun); -webkit-text-stroke: 2.5px var(--ink); text-shadow: 5px 5px 0 var(--ink); }
+  .hero h1 span { color: var(--fire); }
+  .hero p { margin: 10px 0 0; font-family: var(--comic); font-size: 19px; font-weight: 700; }
+  .sync { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+  .pill { border: 2.5px solid var(--ink); border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: 14px; background: var(--white); box-shadow: 3px 3px 0 var(--ink); }
+  .pill.ok { background: #d9fbe6; } .pill.warn { background: #ffe6b3; } .pill.off { background: #eee; }
+  .btn { border: 2.5px solid var(--ink); background: var(--white); border-radius: 10px; padding: 6px 14px; font-weight: 800; box-shadow: 3px 3px 0 var(--ink); transition: transform .08s, box-shadow .08s; }
+  .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn.primary { background: var(--sun); }
+
+  /* ---------- progress ---------- */
+  .progress-card { background: var(--white); border: 3px solid var(--ink); border-radius: 16px; box-shadow: var(--shadow); padding: 16px 20px; margin: 10px 0 30px; }
+  .progress-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+  .progress-top b { font-family: var(--title); font-size: 30px; font-weight: 400; letter-spacing: 1px; }
+  .progress-top .left { font-weight: 800; color: var(--muted); }
+  .bar { position: relative; height: 30px; border: 3px solid var(--ink); border-radius: 999px; background: var(--paper2); overflow: hidden; margin-top: 8px; }
+  .bar > i { position: absolute; inset: 0 auto 0 0; width: 0; border-right: 3px solid var(--ink);
+    background: repeating-linear-gradient(-45deg, var(--mint) 0 14px, #3cc893 14px 28px); transition: width .6s cubic-bezier(.2,.9,.3,1.2); }
+  .bar > span { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+  .stage-bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 14px; }
+  .stage-bars div { font-size: 12.5px; font-weight: 800; }
+  .stage-bars .mini { height: 10px; border: 2px solid var(--ink); border-radius: 99px; background: var(--paper2); overflow: hidden; margin-top: 3px; }
+  .stage-bars .mini i { display: block; height: 100%; width: 0; transition: width .6s; }
+  .next-up { margin-top: 12px; font-family: var(--comic); font-weight: 700; font-size: 17px; }
+  .next-up a { color: inherit; }
+
+  /* ---------- tiles ---------- */
+  .stage { margin: 34px 0 10px; display: flex; align-items: center; gap: 12px; }
+  .stage h2 { font-family: var(--title); font-weight: 400; font-size: 30px; letter-spacing: 1px; margin: 0; padding: 2px 14px 0; border: 3px solid var(--ink); border-radius: 10px; box-shadow: 4px 4px 0 var(--ink); transform: rotate(-1.2deg); }
+  .stage::after { content: ''; flex: 1; border-top: 3px dashed var(--ink); opacity: .35; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 20px; }
+  .tile { position: relative; text-align: left; border: 3px solid var(--ink); border-radius: 16px; padding: 14px 14px 12px; box-shadow: var(--shadow); background: var(--white);
+    display: flex; flex-direction: column; gap: 6px; min-height: 196px; transition: transform .12s, box-shadow .12s; overflow: hidden; }
+  .tile:hover, .tile:focus-visible { transform: translate(-3px, -3px) rotate(-.6deg); box-shadow: 8px 8px 0 var(--ink); outline: none; }
+  .tile .num { position: absolute; top: -6px; right: 8px; font-family: var(--title); font-size: 64px; line-height: 1; opacity: .16; }
+  .tile .emo { font-size: 40px; line-height: 1; filter: drop-shadow(2px 2px 0 rgba(0,0,0,.18)); }
+  .tile .tt { font-family: var(--title); font-size: 25px; letter-spacing: .6px; line-height: 1.02; }
+  .tile .tag { font-family: var(--comic); font-weight: 700; font-size: 15px; line-height: 1.25; flex: 1; }
+  .dots { display: flex; gap: 5px; align-items: center; }
+  .dots i { width: 16px; height: 16px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--white); }
+  .dots i.on { background: var(--good); }
+  .dots small { margin-left: auto; font-weight: 800; font-size: 13px; }
+  .tile .sticker { position: absolute; top: 10px; right: -34px; transform: rotate(35deg); background: var(--fire); color: var(--white); border-block: 2.5px solid var(--ink);
+    font-family: var(--title); letter-spacing: 1px; font-size: 15px; padding: 1px 40px; }
+  .tile.done .sticker { background: var(--good); }
+  .c-sun { background: #fff3c4; } .c-sky { background: #dbf4fc; } .c-grape { background: #ece3fd; } .c-mint { background: #d8f8ea; } .c-fire { background: #ffe2dd; }
+  .h-sun { background: var(--sun); } .h-sky { background: var(--sky); } .h-grape { background: var(--grape); } .h-mint { background: var(--mint); } .h-fire { background: var(--fire); }
+
+  /* ---------- lesson view ---------- */
+  #lesson { position: fixed; inset: 0; z-index: 20; overflow-y: auto; background: var(--paper); background-image: inherit; background-size: inherit; display: none; }
+  #lesson.open { display: block; animation: pop .25s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+  .lnav { position: sticky; top: 0; z-index: 2; display: flex; gap: 10px; align-items: center; padding: 10px 20px; background: var(--paper); border-bottom: 3px solid var(--ink); }
+  .lnav .sp { flex: 1; }
+  .lnav .lp { font-weight: 800; font-size: 14px; }
+  .lhead { display: flex; gap: 18px; align-items: center; margin: 22px 0 6px; }
+  .lhead .big { font-size: 66px; line-height: 1; background: var(--white); border: 3px solid var(--ink); border-radius: 18px; box-shadow: var(--shadow); padding: 8px 12px; }
+  .lhead .kicker { font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; font-size: 13px; color: var(--muted); }
+  .lhead h2 { font-family: var(--title); font-weight: 400; font-size: clamp(36px, 6vw, 58px); margin: 0; line-height: .95; letter-spacing: 1px; }
+  .lhead .tagline { font-family: var(--comic); font-weight: 700; font-size: 20px; }
+  .sec-title { font-family: var(--title); font-weight: 400; font-size: 28px; letter-spacing: 1px; margin: 34px 0 12px; display: flex; align-items: center; gap: 10px; }
+  .sec-title .n { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 3px solid var(--ink); border-radius: 50%; background: var(--sun); font-size: 20px; }
+
+  .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0; border: 3.5px solid var(--ink); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; background: var(--ink); gap: 3.5px; }
+  .panel { background: var(--white); padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 170px; position: relative; }
+  .panel:nth-child(4n+1) { background: #fffbea; } .panel:nth-child(4n+2) { background: #eefaff; } .panel:nth-child(4n+3) { background: #f6f0ff; } .panel:nth-child(4n) { background: #effcf5; }
+  .bubble { position: relative; background: var(--white); border: 2.5px solid var(--ink); border-radius: 18px; padding: 10px 12px; font-family: var(--comic); font-weight: 700; font-size: 16.5px; line-height: 1.3; }
+  .bubble::after { content: ''; position: absolute; left: 26px; bottom: -13px; width: 18px; height: 18px; background: var(--white); border-right: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: skewX(25deg) rotate(45deg); }
+  .panel.bugsy .bubble { border-style: dashed; background: #fff0ee; }
+  .panel.bugsy .bubble::after { background: #fff0ee; }
+  .who { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-left: 10px; }
+  .who .face { font-size: 38px; line-height: 1; }
+  .who b { font-family: var(--title); font-weight: 400; letter-spacing: 1px; font-size: 19px; }
+  .panel .pn { position: absolute; top: 6px; right: 10px; font-family: var(--title); opacity: .25; }
+
+  .idea { background: var(--sun); border: 3px solid var(--ink); border-radius: 14px; box-shadow: var(--shadow); padding: 16px 18px; font-size: 18.5px; transform: rotate(-.4deg); }
+  .idea::before { content: '💡 THE BIG IDEA'; display: block; font-family: var(--title); letter-spacing: 1px; font-size: 18px; margin-bottom: 4px; }
+  .codebox { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); border: 3px solid var(--ink); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
+  .codebox > div { position: relative; }
+  .codebox .lbl { position: absolute; top: 0; right: 0; font: 800 11px var(--body); letter-spacing: 1px; text-transform: uppercase; padding: 3px 9px; background: var(--ink); color: var(--white); border-bottom-left-radius: 8px; }
+  pre { margin: 0; padding: 18px 16px; overflow-x: auto; font-family: var(--mono); font-size: 14px; line-height: 1.55; tab-size: 4; }
+  .code pre { background: #23202c; color: #f3eee2; }
+  .out pre { background: #0e1512; color: #8ff0b7; height: 100%; border-left: 3px solid var(--ink); }
+  .copy { position: absolute; bottom: 8px; right: 8px; font-size: 12px; padding: 2px 9px; }
+  .k { color: #ff9e7a; font-weight: 600; } .s { color: #ffd86b; } .c { color: #8f8aa0; font-style: italic; } .nu { color: #9fd8ff; } .t { color: #9ff0c9; } .an { color: #d9a8ff; }
+
+  .cards3 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+  .card { background: var(--white); border: 3px solid var(--ink); border-radius: 14px; box-shadow: var(--shadow); padding: 14px 18px; }
+  .card h3 { font-family: var(--title); font-weight: 400; font-size: 22px; letter-spacing: 1px; margin: 0 0 6px; }
+  .card ul { margin: 0; padding-left: 20px; } .card li { margin: 5px 0; }
+  .card.trap { background: #ffe8e4; } .card.karat { background: #e4f3ff; margin-top: 18px; }
+  .card.trap h3::before { content: '🐛 '; } .card.karat h3::before { content: '🎯 '; }
+
+  /* ---------- exercises: the path ---------- */
+  .path { position: relative; display: flex; flex-direction: column; gap: 18px; padding-left: 58px; }
+  .path::before { content: ''; position: absolute; left: 22px; top: 20px; bottom: 20px; border-left: 4px dashed var(--ink); opacity: .45; }
+  .ex { position: relative; background: var(--white); border: 3px solid var(--ink); border-radius: 14px; box-shadow: var(--shadow); padding: 14px 18px; }
+  .ex.done { background: #e6fbef; }
+  .ex .step { position: absolute; left: -58px; top: 8px; width: 46px; height: 46px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; background: var(--white);
+    font-family: var(--title); font-size: 24px; box-shadow: 3px 3px 0 var(--ink); }
+  .ex.done .step { background: var(--good); color: var(--white); }
+  .ex-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+  .ex-head h4 { margin: 0; font-size: 20px; font-weight: 800; flex: 1; min-width: 200px; }
+  .lvl { font: 800 12px var(--body); letter-spacing: 1px; text-transform: uppercase; border: 2px solid var(--ink); border-radius: 99px; padding: 1px 9px; }
+  .lvl-1 { background: #e1f7d5; } .lvl-2 { background: #d6f1ff; } .lvl-3 { background: #fff0b8; } .lvl-4 { background: #ffd9c2; } .lvl-5 { background: var(--fire); color: var(--white); }
+  .task { white-space: pre-wrap; margin: 8px 0 6px; }
+  details.hint summary { cursor: pointer; font-weight: 800; color: var(--muted); }
+  details.hint p { margin: 6px 0 0; font-family: var(--comic); font-weight: 700; }
+  .run { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .run code { background: #23202c; color: #f3eee2; padding: 5px 10px; border-radius: 8px; font-size: 13px; }
+  .tick { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; cursor: pointer; user-select: none; margin-left: auto; }
+  .tick input { width: 22px; height: 22px; accent-color: var(--good); cursor: pointer; }
+  .lab-progress { display: flex; align-items: center; gap: 12px; font-weight: 800; margin: 6px 0 0 58px; }
+  .lab-progress .bar { flex: 1; height: 20px; margin: 0; }
+  .how { margin: 16px 0 0 58px; font-size: 15px; color: var(--muted); }
+
+  /* ---------- dialog / toast / confetti ---------- */
+  dialog { border: 3px solid var(--ink); border-radius: 16px; box-shadow: var(--shadow); padding: 20px 22px; max-width: 560px; width: calc(100% - 40px); background: var(--paper); }
+  dialog::backdrop { background: rgba(29,26,36,.45); }
+  dialog h3 { font-family: var(--title); font-weight: 400; font-size: 28px; letter-spacing: 1px; margin: 0 0 8px; }
+  dialog label { display: block; font-weight: 800; margin-top: 12px; }
+  dialog input { width: 100%; font: inherit; padding: 8px 10px; border: 2.5px solid var(--ink); border-radius: 8px; margin-top: 4px; }
+  dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+  dialog ol { padding-left: 20px; margin: 6px 0; font-size: 15px; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(140%); z-index: 50; background: var(--ink); color: var(--white); font-weight: 800;
+    padding: 10px 18px; border-radius: 12px; transition: transform .3s, opacity .3s; max-width: calc(100% - 30px); opacity: 0; }
+  #toast.show { transform: translateX(-50%); opacity: 1; }
+  .boom { position: fixed; z-index: 60; pointer-events: none; font-size: 30px; animation: fly 1.3s ease-out forwards; }
+  @keyframes fly { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+  footer { margin-top: 40px; font-size: 14px; color: var(--muted); }
+
+  @media (max-width: 760px) {
+    header.hero { grid-template-columns: 1fr; } .sync { align-items: flex-start; }
+    .codebox, .cards3 { grid-template-columns: 1fr; } .out pre { border-left: 0; border-top: 3px solid var(--ink); }
+    .stage-bars { grid-template-columns: repeat(2, 1fr); }
+    .path { padding-left: 0; } .path::before { display: none; } .ex .step { position: static; width: 38px; height: 38px; font-size: 20px; margin-bottom: 6px; }
+    .lab-progress, .how { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>Java <span>Hands-On</span> Labs</h1>
+      <p>20 labs · 100 exercises · from "Hello" to threads, one step at a time 🚀</p>
+    </div>
+    <div class="sync">
+      <span id="syncPill" class="pill off">Sheet: not connected</span>
+      <button class="btn" id="connectBtn">⚙ Connect sheet</button>
+    </div>
+  </header>
+
+  <section class="progress-card" aria-label="Overall progress">
+    <div class="progress-top">
+      <b id="pText">0 / 100 exercises</b>
+      <span class="left" id="pLeft">100 to go</span>
+    </div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="pBar"><i></i><span></span></div>
+    <div class="stage-bars" id="stageBars"></div>
+    <div class="next-up" id="nextUp"></div>
+  </section>
+
+  <main id="tiles"></main>
+
+  <footer>
+    Run an exercise: <code>python check.py 3.2</code> (from the <code>java-hands-on</code> folder). When every check passes it's ticked here and in the Google Sheet.
+    You can also tick an exercise by hand. Answers are in <code>solutions/</code>; peek only after a real try.
+  </footer>
+</div>
+
+<div id="lesson" aria-modal="true" role="dialog">
+  <div class="lnav">
+    <button class="btn" id="backBtn">← All labs</button>
+    <span class="sp"></span>
+    <span class="lp" id="lnavProgress"></span>
+    <button class="btn" id="prevBtn">‹ Prev</button>
+    <button class="btn primary" id="nextBtn">Next ›</button>
+  </div>
+  <div class="wrap" id="lessonBody"></div>
+</div>
+
+<dialog id="connectDlg">
+  <form method="dialog" id="connectForm">
+    <h3>Connect the Google Sheet</h3>
+    <ol>
+      <li>Open the tracker sheet → <b>Extensions → Apps Script</b>, paste in <code>apps-script/Code.gs</code>, save.</li>
+      <li>Run <b>setup</b> once and allow the permissions.</li>
+      <li><b>Deploy → New deployment → Web app</b>, execute as <b>Me</b>, access <b>Anyone</b>. Copy the <code>/exec</code> URL.</li>
+    </ol>
+    <label>Apps Script /exec URL<input id="apiInput" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+    <label>Passphrase (only if you set ACCESS_KEY)<input id="keyInput" autocomplete="off"></label>
+    <div class="row">
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn primary" id="saveConnect" value="save">Save &amp; test</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="labs.js"></script>
+<script src="exercises.js"></script>
+<script src="config.js" onerror="window.TRACKER = { api: '', key: '' }"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('jhol.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('jhol.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+  };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- settings: ?api=&key= link > saved in this browser > config.js ----------
+  const q = new URLSearchParams(location.search);
+  if (q.get('api')) store.set('api', q.get('api'));
+  if (q.get('key') !== null) store.set('key', q.get('key') || '');
+  if (q.has('api') || q.has('key')) history.replaceState(null, '', location.pathname + location.hash); // saved; keep it out of bookmarks
+  const T = window.TRACKER || {};
+  let API = store.get('api', '') || T.api || '';
+  let KEY = store.get('key', '') || T.key || '';
+
+  // ---------- state ----------
+  const EX = window.EXERCISES, LABS = window.LABS, CAST = window.CAST, STAGES = window.STAGES;
+  const ALL = [];
+  Object.keys(EX).map(Number).sort((a, b) => a - b).forEach((n) => EX[n].exercises.forEach((e) => ALL.push({ ...e, lab: n })));
+  const BY_ID = Object.fromEntries(ALL.map((e) => [e.id, e]));
+  const TOTAL = ALL.length;
+  const stageOf = (n) => STAGES.find((s) => s.labs.includes(n));
+  let done = store.get('done', {});       // id -> 'yyyy-mm-dd'
+  let pending = store.get('pending', {}); // id -> true/false, not yet saved to the sheet
+  const save = () => { store.set('done', done); store.set('pending', pending); };
+  const labDone = (n) => EX[n].exercises.filter((e) => done[e.id]).length;
+
+  // ---------- sheet sync ----------
+  function pill(cls, text) { const p = $('syncPill'); p.className = 'pill ' + cls; p.textContent = text; }
+  function itemFor(id, isDone) {
+    const e = BY_ID[id];
+    return { id, done: isDone, topic: EX[e.lab].title, title: e.title, level: e.level, file: e.file };
+  }
+  function applyRemote(remoteDone) {
+    done = { ...remoteDone };
+    Object.entries(pending).forEach(([id, v]) => { if (v) done[id] = done[id] || today(); else delete done[id]; });
+    save();
+  }
+  async function pull() {
+    if (!API) { pill('off', 'Sheet: not connected · saved in this browser'); return; }
+    pill('warn', 'Sheet: syncing…');
+    try {
+      const r = await fetch(API + (API.includes('?') ? '&' : '?') + 'action=getData&key=' + encodeURIComponent(KEY) + '&t=' + Date.now());
+      const d = await r.json();
+      if (!d.success) throw new Error(d.error === 'locked' ? 'wrong passphrase' : d.error);
+      applyRemote(d.done || {});
+      await flush();
+      pill('ok', 'Sheet: synced ✓');
+    } catch (err) {
+      pill('warn', 'Sheet: offline · saved in this browser');
+      console.warn('sheet pull failed', err);
+    }
+    render();
+  }
+  async function flush() {
+    const items = Object.entries(pending).map(([id, v]) => itemFor(id, v));
+    if (!API || !items.length) return;
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'set', items, key: KEY, source: 'page' }) });
+    const d = await r.json();
+    if (!d.success) throw new Error(d.error);
+    items.forEach((it) => { if (pending[it.id] === it.done) delete pending[it.id]; });
+    applyRemote(d.done || {});
+  }
+  async function setDone(id, isDone) {
+    const before = labDone(BY_ID[id].lab);
+    if (isDone) done[id] = done[id] || today(); else delete done[id];
+    pending[id] = isDone;
+    save();
+    render();
+    const after = labDone(BY_ID[id].lab);
+    if (isDone && after === 5 && before === 4) celebrate('Lab ' + BY_ID[id].lab + ' complete! 🏆');
+    else if (isDone) toast(['Nice! ✅', 'Boom! 💥', 'Nailed it! 🎯', 'Keep going! 🚀', 'Javi is proud ☕'][Math.floor(Math.random() * 5)]);
+    if (!API) return;
+    pill('warn', 'Sheet: saving…');
+    try { await flush(); pill('ok', 'Sheet: synced ✓'); render(); }
+    catch (err) { pill('warn', 'Sheet: offline · will retry'); console.warn('sheet save failed', err); }
+  }
+  function today() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  // ---------- home: progress + tiles ----------
+  function nextExercise() { return ALL.find((e) => !done[e.id]); }
+  function renderProgress() {
+    const n = ALL.filter((e) => done[e.id]).length;
+    const pct = Math.round((100 * n) / TOTAL);
+    $('pText').textContent = `${n} / ${TOTAL} exercises · ${pct}%`;
+    $('pLeft').textContent = n === TOTAL ? 'All done! 🎉' : `${TOTAL - n} to go · ${20 - Object.keys(EX).filter((k) => labDone(+k) === 5).length} labs left`;
+    $('pBar').querySelector('i').style.width = pct + '%';
+    $('pBar').querySelector('span').textContent = pct + '%';
+    $('pBar').setAttribute('aria-valuenow', pct);
+    $('stageBars').innerHTML = STAGES.map((s) => {
+      const exs = ALL.filter((e) => s.labs.includes(e.lab));
+      const d = exs.filter((e) => done[e.id]).length;
+      return `<div>${esc(s.name.split('·')[1] || s.name)} <span style="float:right">${d}/${exs.length}</span><div class="mini"><i class="h-${s.color}" style="width:${(100 * d) / exs.length}%"></i></div></div>`;
+    }).join('');
+    const nx = nextExercise();
+    $('nextUp').innerHTML = nx
+      ? `👉 Up next: <a href="#lab/${nx.lab}">Lab ${nx.lab} · ${esc(EX[nx.lab].title)}</a>, exercise ${nx.n}: <b>${esc(nx.title)}</b>`
+      : '🏆 Every lab finished. Sudha is Java-ready!';
+  }
+  function renderTiles() {
+    const nx = nextExercise();
+    $('tiles').innerHTML = STAGES.map((s) => `
+      <div class="stage"><h2 class="h-${s.color}">${esc(s.name)}</h2></div>
+      <div class="grid">${s.labs.map((n) => {
+        const L = LABS[n], d = labDone(n), isNext = nx && nx.lab === n;
+        return `<button class="tile c-${s.color} ${d === 5 ? 'done' : ''}" data-lab="${n}" aria-label="Lab ${n}: ${esc(EX[n].title)}, ${d} of 5 done">
+          <span class="num">${String(n).padStart(2, '0')}</span>
+          ${d === 5 ? '<span class="sticker">DONE!</span>' : isNext ? '<span class="sticker">UP NEXT</span>' : ''}
+          <span class="emo">${L.emoji}</span>
+          <span class="tt">${esc(EX[n].title)}</span>
+          <span class="tag">${esc(L.tagline)}</span>
+          <span class="dots">${EX[n].exercises.map((e) => `<i class="${done[e.id] ? 'on' : ''}"></i>`).join('')}<small>${d}/5</small></span>
+        </button>`;
+      }).join('')}</div>`).join('');
+  }
+
+  // ---------- lesson view ----------
+  const KW = 'abstract|assert|boolean|break|byte|case|catch|char|class|continue|default|do|double|else|enum|extends|final|finally|float|for|if|implements|import|instanceof|int|interface|long|new|null|package|private|protected|public|record|return|short|static|super|switch|synchronized|this|throw|throws|true|false|try|var|void|volatile|while';
+  const TOKEN = new RegExp(`(\\/\\/.*$)|("(?:\\\\.|[^"\\\\])*")|('(?:\\\\.|[^'\\\\])+')|(@\\w+)|\\b(${KW})\\b|\\b(\\d[\\d_]*(?:\\.\\d+)?[LlDdFf]?)\\b|\\b([A-Z]\\w*)\\b`, 'gm');
+  function highlight(code) {
+    let out = '', last = 0;
+    code.replace(TOKEN, (m, com, str, chr, ann, kw, num, typ, at) => {
+      out += esc(code.slice(last, at));
+      const cls = com ? 'c' : str || chr ? 's' : ann ? 'an' : kw ? 'k' : num ? 'nu' : 't';
+      out += `<span class="${cls}">${esc(m)}</span>`;
+      last = at + m.length;
+      return m;
+    });
+    return out + esc(code.slice(last));
+  }
+
+  let current = 0;
+  function renderLesson(n) {
+    const L = LABS[n], E = EX[n], s = stageOf(n), d = labDone(n);
+    $('lnavProgress').textContent = `Lab ${n} of 20 · ${d}/5 done`;
+    $('prevBtn').disabled = n === 1;
+    $('nextBtn').disabled = n === 20;
+    $('lessonBody').innerHTML = `
+      <div class="lhead">
+        <div class="big">${L.emoji}</div>
+        <div>
+          <div class="kicker">Lab ${String(n).padStart(2, '0')} · ${esc(s.name)}</div>
+          <h2>${esc(E.title)}</h2>
+          <div class="tagline">${esc(L.tagline)}</div>
+        </div>
+      </div>
+
+      <div class="sec-title"><span class="n">1</span> The comic</div>
+      <div class="strip">${L.comic.map(([who, say], i) => `
+        <div class="panel ${who}">
+          <span class="pn">${i + 1}</span>
+          <div class="bubble">${esc(say)}</div>
+          <div class="who"><span class="face">${CAST[who].face}</span><b>${CAST[who].name}</b></div>
+        </div>`).join('')}
+      </div>
+
+      <div class="sec-title"><span class="n">2</span> The big idea</div>
+      <div class="idea">${L.idea}</div>
+
+      <div class="sec-title"><span class="n">3</span> Simplest example</div>
+      <div class="codebox">
+        <div class="code"><span class="lbl">Java</span><pre>${highlight(L.code)}</pre><button class="btn copy" data-copy="code">Copy</button></div>
+        <div class="out"><span class="lbl">Output</span><pre>${esc(L.output)}</pre></div>
+      </div>
+
+      <div class="sec-title"><span class="n">4</span> Remember</div>
+      <div class="cards3">
+        <div class="card"><h3>📌 Key points</h3><ul>${L.points.map((p) => `<li>${p}</li>`).join('')}</ul></div>
+        <div>
+          <div class="card trap"><h3>Bugsy's trap</h3>${L.watch}</div>
+          <div class="card karat"><h3>Karat corner</h3>${L.karat}</div>
+        </div>
+      </div>
+
+      <div class="sec-title"><span class="n">5</span> Practice: 5 steps, easy to boss</div>
+      <div class="lab-progress"><span>${d}/5</span><div class="bar"><i style="width:${d * 20}%"></i><span></span></div><span>${d === 5 ? 'Lab complete! 🏆' : 'Keep climbing'}</span></div>
+      <div class="path" style="margin-top:18px">${E.exercises.map((e) => `
+        <article class="ex ${done[e.id] ? 'done' : ''}">
+          <span class="step">${done[e.id] ? '✓' : e.n}</span>
+          <div class="ex-head">
+            <h4>${esc(e.title)}</h4>
+            <span class="lvl lvl-${e.n}">${esc(e.level)}</span>
+          </div>
+          <div class="task">${esc(e.task)}</div>
+          ${e.hint ? `<details class="hint"><summary>Need a hint?</summary><p>${esc(e.hint)}</p></details>` : ''}
+          <div class="run">
+            <code>python check.py ${n}.${e.n}</code>
+            <button class="btn copy-cmd" data-cmd="python check.py ${n}.${e.n}" style="font-size:13px;padding:3px 10px">Copy</button>
+            <code title="The file to edit">${esc(e.file)}</code>
+            <label class="tick"><input type="checkbox" data-id="${e.id}" ${done[e.id] ? 'checked' : ''}> ${done[e.id] ? 'Done ' + (done[e.id].length === 10 ? done[e.id] : '') : 'Mark done'}</label>
+          </div>
+        </article>`).join('')}
+      </div>
+      <p class="how">Open the file, replace the <code>// TODO</code> with your code, then run the command in the <code>java-hands-on</code> folder.
+        When every check says PASS, <code>check.py</code> ticks it here and in the sheet. Stuck for 20 minutes? Compare with <code>solutions/${esc(E.folder)}/</code>.</p>
+    `;
+  }
+  function openLesson(n) {
+    current = n;
+    renderLesson(n);
+    $('lesson').classList.add('open');
+    $('lesson').scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+    document.title = `Lab ${n}: ${EX[n].title} · Java Hands-On Labs`;
+  }
+  function closeLesson() {
+    current = 0;
+    $('lesson').classList.remove('open');
+    document.body.style.overflow = '';
+    document.title = 'Java Hands-On Labs';
+  }
+  function route() {
+    const m = /^#lab\/(\d+)$/.exec(location.hash);
+    const n = m ? Number(m[1]) : 0;
+    if (n >= 1 && n <= 20) openLesson(n); else closeLesson();
+  }
+  function render() {
+    renderProgress();
+    renderTiles();
+    if (current) {
+      const y = $('lesson').scrollTop;
+      renderLesson(current);
+      $('lesson').scrollTop = y;
+    }
+  }
+
+  // ---------- fun ----------
+  let toastTimer;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+  function celebrate(msg) {
+    toast(msg);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const bits = ['☕', '⭐', '🎉', '💥', '✨', '🏆'];
+    for (let i = 0; i < 26; i++) {
+      const b = document.createElement('span');
+      b.className = 'boom';
+      b.textContent = bits[i % bits.length];
+      b.style.left = innerWidth / 2 + 'px';
+      b.style.top = innerHeight / 2 + 'px';
+      b.style.setProperty('--dx', (Math.random() - 0.5) * innerWidth * 0.9 + 'px');
+      b.style.setProperty('--dy', (Math.random() - 0.7) * innerHeight * 0.8 + 'px');
+      b.style.setProperty('--r', (Math.random() - 0.5) * 720 + 'deg');
+      document.body.appendChild(b);
+      setTimeout(() => b.remove(), 1400);
+    }
+  }
+  async function copy(text, btn) {
+    try { await navigator.clipboard.writeText(text); } catch (e) { return; }
+    const old = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => (btn.textContent = old), 1200);
+  }
+
+  // ---------- events ----------
+  $('tiles').addEventListener('click', (e) => {
+    const t = e.target.closest('.tile');
+    if (t) location.hash = 'lab/' + t.dataset.lab;
+  });
+  $('nextUp').addEventListener('click', (e) => { if (e.target.closest('a')) { /* hash link handles it */ } });
+  $('backBtn').onclick = () => { history.pushState('', '', location.pathname + location.search); route(); };
+  $('prevBtn').onclick = () => { if (current > 1) location.hash = 'lab/' + (current - 1); };
+  $('nextBtn').onclick = () => { if (current < 20) location.hash = 'lab/' + (current + 1); };
+  $('lessonBody').addEventListener('change', (e) => {
+    if (e.target.matches('input[data-id]')) setDone(e.target.dataset.id, e.target.checked);
+  });
+  $('lessonBody').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.copy === 'code') copy(LABS[current].code, b);
+    if (b.dataset.cmd) copy(b.dataset.cmd, b);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!current || e.target.matches('input, textarea') || $('connectDlg').open) return;
+    if (e.key === 'Escape') $('backBtn').click();
+    if (e.key === 'ArrowRight') $('nextBtn').click();
+    if (e.key === 'ArrowLeft') $('prevBtn').click();
+  });
+  window.addEventListener('hashchange', route);
+  window.addEventListener('focus', () => { if (API) pull(); });
+
+  $('connectBtn').onclick = () => { $('apiInput').value = API; $('keyInput').value = KEY; $('connectDlg').showModal(); };
+  $('connectForm').addEventListener('submit', (e) => {
+    if (e.submitter && e.submitter.value === 'save') {
+      API = $('apiInput').value.trim();
+      KEY = $('keyInput').value.trim();
+      store.set('api', API);
+      store.set('key', KEY);
+      // ticks made before connecting get pushed to the sheet
+      Object.keys(done).forEach((id) => { if (!(id in pending)) pending[id] = true; });
+      save();
+      pull();
+    }
+  });
+
+  render();
+  route();
+  pull();
+})();
+</script>
+</body>
+</html>

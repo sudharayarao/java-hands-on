@@ -1,0 +1,208 @@
+=== Ex1_Greeters
+// TITLE: Implement an interface
+// TASK: Greeter is an interface: a promise that a class has greet(name).
+// TASK: English greets "Hello, Ana!" and Spanish greets "Hola, Ana!".
+public class Ex1_Greeters {
+
+    interface Greeter {
+        String greet(String name);
+    }
+
+    static class English implements Greeter {
+        public String greet(String name) {
+            //>>
+            return "Hello, " + name + "!";
+            //<< return "";
+        }
+    }
+
+    static class Spanish implements Greeter {
+        public String greet(String name) {
+            //>>
+            return "Hola, " + name + "!";
+            //<< return "";
+        }
+    }
+
+    static void tests() {
+        Greeter g = new English();
+        check("English", g.greet("Ana"), "Hello, Ana!");
+        g = new Spanish();
+        check("Spanish", g.greet("Ana"), "Hola, Ana!");
+    }
+}
+=== Ex2_AbstractShape
+// TITLE: Abstract class: a half-built class
+// TASK: Shape is abstract: it already has describe(), but each subclass must fill in name() and area().
+// TASK: new Square(3).describe() -> "Square with area 9.0"; new Circle(1).describe() -> "Circle with area 3.1".
+// HINT: You can't write new Shape(), only new Square(...) or new Circle(...).
+public class Ex2_AbstractShape {
+
+    static abstract class Shape {
+        abstract String name();
+        abstract double area();
+
+        String describe() {
+            return name() + " with area " + String.format("%.1f", area());
+        }
+    }
+
+    static class Square extends Shape {
+        double side;
+        Square(double side) { this.side = side; }
+        //>>
+        String name() { return "Square"; }
+        double area() { return side * side; }
+        //<< String name() { return ""; } double area() { return 0; }
+    }
+
+    static class Circle extends Shape {
+        double r;
+        Circle(double r) { this.r = r; }
+        //>>
+        String name() { return "Circle"; }
+        double area() { return Math.PI * r * r; }
+        //<< String name() { return ""; } double area() { return 0; }
+    }
+
+    static void tests() {
+        check("Square(3)", new Square(3).describe(), "Square with area 9.0");
+        check("Circle(1)", new Circle(1).describe(), "Circle with area 3.1");
+    }
+}
+=== Ex3_DefaultMethod
+// TITLE: Default methods in an interface
+// TASK: Discount has one abstract method, apply(price), and a default method applyTwice(price) that applies it twice.
+// TASK: Write applyTwice, and make TenPercentOff take 10% off: apply(100) -> 90.0, applyTwice(100) -> 81.0.
+public class Ex3_DefaultMethod {
+
+    interface Discount {
+        double apply(double price);
+
+        default double applyTwice(double price) {
+            //>>
+            return apply(apply(price));
+            //<< return 0;
+        }
+    }
+
+    static class TenPercentOff implements Discount {
+        public double apply(double price) {
+            //>>
+            return price * 0.9;
+            //<< return price;
+        }
+    }
+
+    static void tests() {
+        Discount d = new TenPercentOff();
+        check("apply(100)", d.apply(100), 90.0);
+        check("applyTwice(100)", String.format("%.1f", d.applyTwice(100)), "81.0");
+        Discount fiveOff = price -> price - 5;   // a one-method interface can be a lambda (Lab 19!)
+        check("default works for any Discount", fiveOff.applyTwice(20), 10.0);
+    }
+}
+=== Ex4_TwoInterfaces
+// TITLE: One class, two interfaces
+// TASK: Invoice implements BOTH Payable and Printable (a class can extend only one class, but implement many interfaces).
+// TASK: amountDue() returns the cents; print() returns "Invoice INV-7: $25.00".
+// TASK: totalDue(items) adds up amountDue() for any Payables.
+public class Ex4_TwoInterfaces {
+
+    interface Payable { long amountDue(); }
+    interface Printable { String print(); }
+
+    static class Invoice implements Payable, Printable {
+        String number;
+        long cents;
+        Invoice(String number, long cents) { this.number = number; this.cents = cents; }
+
+        public long amountDue() {
+            //>>
+            return cents;
+            //<< return 0;
+        }
+
+        public String print() {
+            //>>
+            return String.format("Invoice %s: $%d.%02d", number, cents / 100, cents % 100);
+            //<< return "";
+        }
+    }
+
+    static long totalDue(Payable[] items) {
+        //>>
+        long total = 0;
+        for (Payable p : items) total += p.amountDue();
+        return total;
+        //<< return 0;
+    }
+
+    static void tests() {
+        Invoice a = new Invoice("INV-7", 2500), b = new Invoice("INV-8", 1999);
+        check("print()", a.print(), "Invoice INV-7: $25.00");
+        check("amountDue()", b.amountDue(), 1999);
+        check("totalDue", totalDue(new Payable[]{a, b}), 4499);
+    }
+}
+=== Ex5_PaymentChain
+// TITLE: Boss: try payment methods in order
+// TASK: A PaymentMethod tries to pay(cents) and returns true if it worked.
+// TASK:   Card has a credit limit: it pays while the total charged stays within the limit.
+// TASK:   Wallet has a balance: it pays if the balance covers it (and the balance goes down).
+// TASK: checkout(cents, methods...) tries each method in order and returns the name() of the first that pays,
+// TASK: or "DECLINED" if none can.
+public class Ex5_PaymentChain {
+
+    interface PaymentMethod {
+        boolean pay(long cents);
+        String name();
+    }
+
+    static class Card implements PaymentMethod {
+        long limit, charged;
+        Card(long limit) { this.limit = limit; }
+        public String name() { return "Card"; }
+
+        public boolean pay(long cents) {
+            //>>
+            if (charged + cents > limit) return false;
+            charged += cents;
+            return true;
+            //<< return false;
+        }
+    }
+
+    static class Wallet implements PaymentMethod {
+        long balance;
+        Wallet(long balance) { this.balance = balance; }
+        public String name() { return "Wallet"; }
+
+        public boolean pay(long cents) {
+            //>>
+            if (cents > balance) return false;
+            balance -= cents;
+            return true;
+            //<< return false;
+        }
+    }
+
+    static String checkout(long cents, PaymentMethod... methods) {
+        //>>
+        for (PaymentMethod m : methods) {
+            if (m.pay(cents)) return m.name();
+        }
+        return "DECLINED";
+        //<< return "";
+    }
+
+    static void tests() {
+        Wallet w = new Wallet(1000);
+        Card c = new Card(5000);
+        check("800 from wallet", checkout(800, w, c), "Wallet");
+        check("wallet left", w.balance, 200);
+        check("800 again: card", checkout(800, w, c), "Card");
+        check("4500 more: declined", checkout(4500, w, c), "DECLINED");
+        check("200 from wallet", checkout(200, w, c), "Wallet");
+    }
+}

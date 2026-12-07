@@ -1,0 +1,100 @@
+=== Ex1_SayHello
+// TITLE: Say hello
+// TASK: Make sayHello() print exactly:  Hello, Java!
+// HINT: System.out.println("...");
+public class Ex1_SayHello {
+
+    static void sayHello() {
+        //>>
+        System.out.println("Hello, Java!");
+        //<<
+    }
+
+    static void tests() {
+        check("sayHello() prints Hello, Java!", captureOut(() -> sayHello()).strip(), "Hello, Java!");
+    }
+}
+=== Ex2_TwoLines
+// TITLE: Two lines about me
+// TASK: Make introduce() print two lines:
+// TASK:     My name is Sudha
+// TASK:     I am learning Java
+// HINT: One println per line.
+public class Ex2_TwoLines {
+
+    static void introduce() {
+        //>>
+        System.out.println("My name is Sudha");
+        System.out.println("I am learning Java");
+        //<<
+    }
+
+    static void tests() {
+        check("two lines", captureOut(() -> introduce()).strip(), "My name is Sudha\nI am learning Java");
+    }
+}
+=== Ex3_PrintVsPrintln
+// TITLE: print vs println
+// TASK: Make countdown() print   3 2 1 Go!   on ONE line.
+// TASK: Use System.out.print(...) for "3 ", "2 ", "1 " and System.out.println(...) for "Go!".
+// HINT: print stays on the same line; println moves to the next line after printing.
+public class Ex3_PrintVsPrintln {
+
+    static void countdown() {
+        //>>
+        System.out.print("3 ");
+        System.out.print("2 ");
+        System.out.print("1 ");
+        System.out.println("Go!");
+        //<<
+    }
+
+    static void tests() {
+        String out = captureOut(() -> countdown());
+        check("all on one line", out.strip(), "3 2 1 Go!");
+        check("ends with a new line", out.endsWith("\n"), true);
+    }
+}
+=== Ex4_EscapeCharacters
+// TITLE: Quotes and backslashes
+// TASK: Make quote() print these two lines exactly:
+// TASK:     Java said "Hello!"
+// TASK:     Path: C:\java
+// HINT: Inside a String, write \" for a quote and \\ for one backslash.
+public class Ex4_EscapeCharacters {
+
+    static void quote() {
+        //>>
+        System.out.println("Java said \"Hello!\"");
+        System.out.println("Path: C:\\java");
+        //<<
+    }
+
+    static void tests() {
+        check("quote and path", captureOut(() -> quote()).strip(), "Java said \"Hello!\"\nPath: C:\\java");
+    }
+}
+=== Ex5_NameBanner
+// TITLE: Boss: name banner
+// TASK: Make banner(name) print the name in a box of stars. banner("Sudha") prints:
+// TASK:     *********
+// TASK:     * Sudha *
+// TASK:     *********
+// TASK: The border is name.length() + 4 stars, so it fits any name.
+// HINT: "*".repeat(5) gives "*****". Join Strings with +.
+public class Ex5_NameBanner {
+
+    static void banner(String name) {
+        //>>
+        String border = "*".repeat(name.length() + 4);
+        System.out.println(border);
+        System.out.println("* " + name + " *");
+        System.out.println(border);
+        //<<
+    }
+
+    static void tests() {
+        check("banner(Sudha)", captureOut(() -> banner("Sudha")).strip(), "*********\n* Sudha *\n*********");
+        check("banner(Al)", captureOut(() -> banner("Al")).strip(), "******\n* Al *\n******");
+    }
+}

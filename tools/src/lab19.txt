@@ -1,0 +1,146 @@
+=== Ex1_LambdaBasics
+// TITLE: Your first lambdas
+// TASK: Return lambdas:
+// TASK:   doubler()  -> x -> x * 2                     (a Function from Integer to Integer)
+// TASK:   isLong()   -> true when a String has more than 5 characters   (a Predicate)
+// TASK:   adder()    -> adds two Integers               (a BinaryOperator)
+// HINT: A lambda is a tiny method with no name: (parameters) -> result
+import java.util.function.*;
+
+public class Ex1_LambdaBasics {
+
+    static Function<Integer, Integer> doubler() {
+        //>>
+        return x -> x * 2;
+        //<< return x -> 0;
+    }
+
+    static Predicate<String> isLong() {
+        //>>
+        return s -> s.length() > 5;
+        //<< return s -> false;
+    }
+
+    static BinaryOperator<Integer> adder() {
+        //>>
+        return (a, b) -> a + b;
+        //<< return (a, b) -> 0;
+    }
+
+    static void tests() {
+        check("doubler().apply(21)", doubler().apply(21), 42);
+        check("isLong().test(\"banana\")", isLong().test("banana"), true);
+        check("isLong().test(\"fig\")", isLong().test("fig"), false);
+        check("adder().apply(2, 3)", adder().apply(2, 3), 5);
+    }
+}
+=== Ex2_FilterMap
+// TITLE: filter, map, collect
+// TASK: shout(words) keeps words longer than 3 letters, makes them UPPER CASE, and returns them as a list.
+// HINT: words.stream().filter(...).map(String::toUpperCase).toList()
+import java.util.*;
+
+public class Ex2_FilterMap {
+
+    static List<String> shout(List<String> words) {
+        //>>
+        return words.stream()
+                .filter(w -> w.length() > 3)
+                .map(String::toUpperCase)
+                .toList();
+        //<< return List.of();
+    }
+
+    static void tests() {
+        check("shout", shout(List.of("java", "is", "very", "fun", "today")), "[JAVA, VERY, TODAY]");
+        check("nothing long", shout(List.of("a", "bb")), "[]");
+    }
+}
+=== Ex3_NumberStreams
+// TITLE: Number streams: sum and average
+// TASK: sumOfSquaresOfOdds([1,2,3,4,5]) -> 1 + 9 + 25 = 35.
+// TASK: average(nums) returns the average, or 0.0 for an empty list.
+// HINT: nums.stream().mapToInt(Integer::intValue) gives an IntStream with sum() and average() (an OptionalDouble).
+import java.util.*;
+
+public class Ex3_NumberStreams {
+
+    static int sumOfSquaresOfOdds(List<Integer> nums) {
+        //>>
+        return nums.stream().filter(n -> n % 2 != 0).mapToInt(n -> n * n).sum();
+        //<< return -1;
+    }
+
+    static double average(List<Integer> nums) {
+        //>>
+        return nums.stream().mapToInt(Integer::intValue).average().orElse(0.0);
+        //<< return -1;
+    }
+
+    static void tests() {
+        check("sumOfSquaresOfOdds", sumOfSquaresOfOdds(List.of(1, 2, 3, 4, 5)), 35);
+        check("average", average(List.of(2, 4, 9)), 5.0);
+        check("average of nothing", average(List.of()), 0.0);
+    }
+}
+=== Ex4_GroupingBy
+// TITLE: groupingBy: count per group
+// TASK: countPositiveByProduct(accounts) counts accounts with balance > 0 for each product, sorted by product.
+// TASK: (This is a real Karat quick-fire question.)
+// HINT: .filter(...).collect(Collectors.groupingBy(Account::product, TreeMap::new, Collectors.counting()))
+import java.util.*;
+import java.util.stream.*;
+
+public class Ex4_GroupingBy {
+
+    record Account(String id, String product, long balance) { }
+
+    static Map<String, Long> countPositiveByProduct(List<Account> accounts) {
+        //>>
+        return accounts.stream()
+                .filter(a -> a.balance() > 0)
+                .collect(Collectors.groupingBy(Account::product, TreeMap::new, Collectors.counting()));
+        //<< return new TreeMap<>();
+    }
+
+    static void tests() {
+        List<Account> accts = List.of(
+                new Account("1", "SAVINGS", 500), new Account("2", "CHECKING", 0),
+                new Account("3", "SAVINGS", 20), new Account("4", "CD", 1000),
+                new Account("5", "CHECKING", 75), new Account("6", "CD", -5));
+        check("per product", countPositiveByProduct(accts), "{CD=1, CHECKING=1, SAVINGS=2}");
+    }
+}
+=== Ex5_TopDepositors
+// TITLE: Boss: a full stream pipeline
+// TASK: Lines are "date,account,amount". Only deposits count (amount > 0).
+// TASK: topDepositors(lines, n) returns the n accounts with the biggest deposit totals as "ACCOUNT=total",
+// TASK: biggest first, ties by account A-Z. Do it with streams.
+// HINT: map each line to its parts, filter, groupingBy(account, summingLong(amount)), then stream the entrySet and sort.
+import java.util.*;
+import java.util.stream.*;
+
+public class Ex5_TopDepositors {
+
+    static List<String> topDepositors(List<String> lines, int n) {
+        //>>
+        Map<String, Long> totals = lines.stream()
+                .map(l -> l.split(","))
+                .filter(p -> Long.parseLong(p[2].trim()) > 0)
+                .collect(Collectors.groupingBy(p -> p[1].trim(), Collectors.summingLong(p -> Long.parseLong(p[2].trim()))));
+        return totals.entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
+                .limit(n)
+                .map(e -> e.getKey() + "=" + e.getValue())
+                .toList();
+        //<< return List.of();
+    }
+
+    static void tests() {
+        List<String> lines = List.of(
+                "2026-01-02,A1,500", "2026-01-03,B2,300", "2026-01-03,A1,-200",
+                "2026-01-04,C3,800", "2026-01-05,B2,500", "2026-01-06,D4,100");
+        check("top 2", topDepositors(lines, 2), "[B2=800, C3=800]");
+        check("top 3", topDepositors(lines, 3), "[B2=800, C3=800, A1=500]");
+    }
+}

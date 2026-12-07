@@ -1,0 +1,144 @@
+=== Ex1_WordCount
+// TITLE: Count words with a map
+// TASK: wordCount(text) returns how many times each word appears, lowercased, sorted by word.
+// TASK: Return a TreeMap so the words come out sorted: "the cat saw The dog" -> {cat=1, dog=1, saw=1, the=2}
+// HINT: counts.merge(word, 1, Integer::sum);   split with text.trim().split("\\s+")
+import java.util.*;
+
+public class Ex1_WordCount {
+
+    static Map<String, Integer> wordCount(String text) {
+        //>>
+        Map<String, Integer> counts = new TreeMap<>();
+        if (text.isBlank()) return counts;
+        for (String w : text.trim().toLowerCase().split("\\s+")) {
+            counts.merge(w, 1, Integer::sum);
+        }
+        return counts;
+        //<< return new TreeMap<>();
+    }
+
+    static void tests() {
+        check("the cat saw The dog", wordCount("the cat saw The dog"), "{cat=1, dog=1, saw=1, the=2}");
+        check("a a a", wordCount("a a a"), "{a=3}");
+        check("empty", wordCount("  "), "{}");
+    }
+}
+=== Ex2_PhoneBook
+// TITLE: Look up with a default
+// TASK: lookup(book, name) returns the number, or "unknown" if the name isn't there.
+// TASK: invert(book) returns a TreeMap from number back to name.
+// HINT: book.getOrDefault(name, "unknown");  for (Map.Entry<String, String> e : book.entrySet()) ...
+import java.util.*;
+
+public class Ex2_PhoneBook {
+
+    static String lookup(Map<String, String> book, String name) {
+        //>>
+        return book.getOrDefault(name, "unknown");
+        //<< return null;
+    }
+
+    static Map<String, String> invert(Map<String, String> book) {
+        //>>
+        Map<String, String> out = new TreeMap<>();
+        for (Map.Entry<String, String> e : book.entrySet()) {
+            out.put(e.getValue(), e.getKey());
+        }
+        return out;
+        //<< return new TreeMap<>();
+    }
+
+    static void tests() {
+        Map<String, String> book = Map.of("Ana", "555-1", "Ben", "555-2");
+        check("lookup Ana", lookup(book, "Ana"), "555-1");
+        check("lookup Zed", lookup(book, "Zed"), "unknown");
+        check("invert", invert(book), "{555-1=Ana, 555-2=Ben}");
+    }
+}
+=== Ex3_GroupByLetter
+// TITLE: Group into lists
+// TASK: groupByFirst(words) groups words by their first letter, keeping the input order inside each group.
+// TASK: ["apple","bean","avocado","banana","cherry"] -> {a=[apple, avocado], b=[bean, banana], c=[cherry]}
+// HINT: groups.computeIfAbsent(letter, k -> new ArrayList<>()).add(word);  Use a TreeMap.
+import java.util.*;
+
+public class Ex3_GroupByLetter {
+
+    static Map<Character, List<String>> groupByFirst(List<String> words) {
+        //>>
+        Map<Character, List<String>> groups = new TreeMap<>();
+        for (String w : words) {
+            groups.computeIfAbsent(w.charAt(0), k -> new ArrayList<>()).add(w);
+        }
+        return groups;
+        //<< return new TreeMap<>();
+    }
+
+    static void tests() {
+        check("fruits", groupByFirst(List.of("apple", "bean", "avocado", "banana", "cherry")),
+                "{a=[apple, avocado], b=[bean, banana], c=[cherry]}");
+        check("empty", groupByFirst(List.of()), "{}");
+    }
+}
+=== Ex4_Balances
+// TITLE: Balances from a feed
+// TASK: Each line is "accountId,amount" (amounts can be negative). balances(feed) returns the final balance
+// TASK: per account, sorted by account id. Every account starts at 0.
+// HINT: Long.parseLong(parts[1].trim()) and balances.merge(id, amount, Long::sum)
+import java.util.*;
+
+public class Ex4_Balances {
+
+    static Map<String, Long> balances(List<String> feed) {
+        //>>
+        Map<String, Long> out = new TreeMap<>();
+        for (String line : feed) {
+            String[] parts = line.split(",");
+            out.merge(parts[0].trim(), Long.parseLong(parts[1].trim()), Long::sum);
+        }
+        return out;
+        //<< return new TreeMap<>();
+    }
+
+    static void tests() {
+        check("feed", balances(List.of("A1,100", "B2,50", "A1,-150", "C3,-5", "B2,-20", "A1,80")),
+                "{A1=30, B2=30, C3=-5}");
+        check("empty feed", balances(List.of()), "{}");
+    }
+}
+=== Ex5_DomainClicks
+// TITLE: Boss: clicks per domain (Karat classic)
+// TASK: Each line is "count,domain", e.g. "900,mail.yahoo.com". A click counts for the domain AND every parent:
+// TASK: mail.yahoo.com, yahoo.com and com. Return the totals in a TreeMap.
+// HINT: Start with the full domain, then keep cutting before the next dot: d = d.substring(d.indexOf('.') + 1)
+import java.util.*;
+
+public class Ex5_DomainClicks {
+
+    static Map<String, Integer> domainCounts(List<String> lines) {
+        //>>
+        Map<String, Integer> counts = new TreeMap<>();
+        for (String line : lines) {
+            String[] parts = line.split(",");
+            int n = Integer.parseInt(parts[0].trim());
+            String d = parts[1].trim();
+            while (true) {
+                counts.merge(d, n, Integer::sum);
+                int dot = d.indexOf('.');
+                if (dot < 0) break;
+                d = d.substring(dot + 1);
+            }
+        }
+        return counts;
+        //<< return new TreeMap<>();
+    }
+
+    static void tests() {
+        Map<String, Integer> c = domainCounts(List.of("900,google.com", "60,mail.yahoo.com", "10,mobile.sports.yahoo.com", "40,sports.yahoo.com"));
+        check("com", c.get("com"), 1010);
+        check("yahoo.com", c.get("yahoo.com"), 110);
+        check("sports.yahoo.com", c.get("sports.yahoo.com"), 50);
+        check("everything", c, "{com=1010, google.com=900, mail.yahoo.com=60, mobile.sports.yahoo.com=10, sports.yahoo.com=50, yahoo.com=110}");
+    }
+}

@@ -1,0 +1,129 @@
+=== Ex1_LetterGrade
+// TITLE: Letter grade
+// TASK: grade(score): 90 and up "A", 80 and up "B", 70 and up "C", 60 and up "D", otherwise "F".
+// HINT: if / else if / else, checking the biggest number first.
+public class Ex1_LetterGrade {
+
+    static String grade(int score) {
+        //>>
+        if (score >= 90) return "A";
+        else if (score >= 80) return "B";
+        else if (score >= 70) return "C";
+        else if (score >= 60) return "D";
+        else return "F";
+        //<< return "";
+    }
+
+    static void tests() {
+        check("grade(95)", grade(95), "A");
+        check("grade(90)", grade(90), "A");
+        check("grade(85)", grade(85), "B");
+        check("grade(70)", grade(70), "C");
+        check("grade(61)", grade(61), "D");
+        check("grade(12)", grade(12), "F");
+    }
+}
+=== Ex2_MaxOfThree
+// TITLE: Biggest of three
+// TASK: max3(a, b, c) returns the biggest number. Don't use Math.max: use if statements.
+// HINT: Start with int best = a; then if (b > best) best = b; ...
+public class Ex2_MaxOfThree {
+
+    static int max3(int a, int b, int c) {
+        //>>
+        int best = a;
+        if (b > best) best = b;
+        if (c > best) best = c;
+        return best;
+        //<< return 0;
+    }
+
+    static void tests() {
+        check("max3(1, 2, 3)", max3(1, 2, 3), 3);
+        check("max3(9, 2, 3)", max3(9, 2, 3), 9);
+        check("max3(1, 8, 3)", max3(1, 8, 3), 8);
+        check("max3(-5, -2, -9)", max3(-5, -2, -9), -2);
+        check("max3(4, 4, 4)", max3(4, 4, 4), 4);
+    }
+}
+=== Ex3_DayName
+// TITLE: Day name with switch
+// TASK: dayName(1) is "Monday" ... dayName(7) is "Sunday". Anything else is "Invalid".
+// HINT: return switch (d) { case 1 -> "Monday"; ... default -> "Invalid"; };
+public class Ex3_DayName {
+
+    static String dayName(int d) {
+        //>>
+        return switch (d) {
+            case 1 -> "Monday";
+            case 2 -> "Tuesday";
+            case 3 -> "Wednesday";
+            case 4 -> "Thursday";
+            case 5 -> "Friday";
+            case 6 -> "Saturday";
+            case 7 -> "Sunday";
+            default -> "Invalid";
+        };
+        //<< return "";
+    }
+
+    static void tests() {
+        check("dayName(1)", dayName(1), "Monday");
+        check("dayName(5)", dayName(5), "Friday");
+        check("dayName(7)", dayName(7), "Sunday");
+        check("dayName(0)", dayName(0), "Invalid");
+        check("dayName(8)", dayName(8), "Invalid");
+    }
+}
+=== Ex4_LeapYear
+// TITLE: Leap year
+// TASK: isLeap(year) is true when the year divides by 4, EXCEPT years that divide by 100,
+// TASK: EXCEPT years that divide by 400 (those are leap years again). 2000 yes, 1900 no, 2024 yes, 2023 no.
+// HINT: Combine with && and ||:  year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+public class Ex4_LeapYear {
+
+    static boolean isLeap(int year) {
+        //>>
+        return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+        //<< return false;
+    }
+
+    static void tests() {
+        check("isLeap(2024)", isLeap(2024), true);
+        check("isLeap(2023)", isLeap(2023), false);
+        check("isLeap(1900)", isLeap(1900), false);
+        check("isLeap(2000)", isLeap(2000), true);
+    }
+}
+=== Ex5_ShippingFee
+// TITLE: Boss: shipping fee rules
+// TASK: shippingFee(orderTotal, isMember, zone) returns the fee in dollars. Apply the rules in this order:
+// TASK:   1. zone must be "LOCAL", "NATIONAL" or "INTL", otherwise return -1.
+// TASK:   2. orders of 100 or more ship free, except to "INTL".
+// TASK:   3. members ship free to "LOCAL".
+// TASK:   4. otherwise: LOCAL 5, NATIONAL 10, INTL 25.
+// HINT: Compare Strings with .equals(...), never with ==. A switch on the zone works well for rule 4.
+public class Ex5_ShippingFee {
+
+    static int shippingFee(double orderTotal, boolean isMember, String zone) {
+        //>>
+        if (!zone.equals("LOCAL") && !zone.equals("NATIONAL") && !zone.equals("INTL")) return -1;
+        if (orderTotal >= 100 && !zone.equals("INTL")) return 0;
+        if (isMember && zone.equals("LOCAL")) return 0;
+        return switch (zone) {
+            case "LOCAL" -> 5;
+            case "NATIONAL" -> 10;
+            default -> 25;
+        };
+        //<< return 0;
+    }
+
+    static void tests() {
+        check("120, not member, NATIONAL", shippingFee(120, false, "NATIONAL"), 0);
+        check("120, not member, INTL", shippingFee(120, false, "INTL"), 25);
+        check("20, member, LOCAL", shippingFee(20, true, "LOCAL"), 0);
+        check("20, member, NATIONAL", shippingFee(20, true, "NATIONAL"), 10);
+        check("99.99, not member, LOCAL", shippingFee(99.99, false, "LOCAL"), 5);
+        check("20, not member, MARS", shippingFee(20, false, "MARS"), -1);
+    }
+}

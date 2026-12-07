@@ -1,0 +1,242 @@
+=== Ex1_AnimalSounds
+// TITLE: Override a method
+// TASK: Cat and Dog extend Animal. Override sound() so a Cat says "Meow" and a Dog says "Woof".
+// TASK: Animal itself still says "...".
+// HINT: In class Cat:  @Override String sound() { return "Meow"; }
+public class Ex1_AnimalSounds {
+
+    static class Animal {
+        String sound() {
+            return "...";
+        }
+    }
+
+    static class Cat extends Animal {
+        //>>
+        @Override
+        String sound() {
+            return "Meow";
+        }
+        //<<
+    }
+
+    static class Dog extends Animal {
+        //>>
+        @Override
+        String sound() {
+            return "Woof";
+        }
+        //<<
+    }
+
+    static void tests() {
+        check("new Cat().sound()", new Cat().sound(), "Meow");
+        check("new Dog().sound()", new Dog().sound(), "Woof");
+        check("new Animal().sound()", new Animal().sound(), "...");
+        Animal pet = new Cat();   // the variable's type is Animal, the object is a Cat
+        check("Animal pet = new Cat()", pet.sound(), "Meow");
+    }
+}
+=== Ex2_SuperConstructor
+// TITLE: super(...) builds the parent part first
+// TASK: Employee extends Person. Its constructor already calls super(name); now also store the company.
+// TASK: describe() returns "<name> works at <company>", e.g. "Asha works at Acme".
+// HINT: name is private in Person, so use getName() from Employee.
+public class Ex2_SuperConstructor {
+
+    static class Person {
+        private final String name;
+
+        Person(String name) {
+            this.name = name;
+        }
+
+        String getName() {
+            return name;
+        }
+    }
+
+    static class Employee extends Person {
+        private String company;
+
+        Employee(String name, String company) {
+            super(name);
+            //>>
+            this.company = company;
+            //<<
+        }
+
+        String describe() {
+            //>>
+            return getName() + " works at " + company;
+            //<< return "";
+        }
+    }
+
+    static void tests() {
+        Employee e = new Employee("Asha", "Acme");
+        check("describe()", e.describe(), "Asha works at Acme");
+        check("getName() is inherited", e.getName(), "Asha");
+    }
+}
+=== Ex3_ShapesAreas
+// TITLE: Polymorphism: one loop, many shapes
+// TASK: Circle and Rect override area(). totalArea(shapes) adds up the area of every shape in the array,
+// TASK: whatever kind it is. Java calls the right area() for each object at runtime.
+public class Ex3_ShapesAreas {
+
+    static class Shape {
+        double area() {
+            return 0;
+        }
+    }
+
+    static class Circle extends Shape {
+        double r;
+        Circle(double r) { this.r = r; }
+        //>>
+        @Override
+        double area() {
+            return Math.PI * r * r;
+        }
+        //<<
+    }
+
+    static class Rect extends Shape {
+        double w, h;
+        Rect(double w, double h) { this.w = w; this.h = h; }
+        //>>
+        @Override
+        double area() {
+            return w * h;
+        }
+        //<<
+    }
+
+    static double totalArea(Shape[] shapes) {
+        //>>
+        double total = 0;
+        for (Shape s : shapes) total += s.area();
+        return total;
+        //<< return 0;
+    }
+
+    static void tests() {
+        check("Rect(2, 3).area()", new Rect(2, 3).area(), 6.0);
+        check("Circle(1).area()", String.format("%.4f", new Circle(1).area()), "3.1416");
+        Shape[] all = {new Rect(2, 3), new Circle(1), new Rect(1, 1)};
+        check("totalArea", String.format("%.2f", totalArea(all)), "10.14");
+    }
+}
+=== Ex4_CallingSuper
+// TITLE: Reuse the parent's method with super.
+// TASK: SavingsAccount overrides describe() to ADD to what Account says, not replace it:
+// TASK: Account says "Account A1", SavingsAccount says "Account A1 (savings, 4.0%)".
+// HINT: return super.describe() + " (savings, " + rate + "%)";
+public class Ex4_CallingSuper {
+
+    static class Account {
+        String id;
+        Account(String id) { this.id = id; }
+
+        String describe() {
+            return "Account " + id;
+        }
+    }
+
+    static class SavingsAccount extends Account {
+        double rate;
+        SavingsAccount(String id, double rate) {
+            super(id);
+            this.rate = rate;
+        }
+
+        //>>
+        @Override
+        String describe() {
+            return super.describe() + " (savings, " + rate + "%)";
+        }
+        //<<
+    }
+
+    static void tests() {
+        check("Account", new Account("A1").describe(), "Account A1");
+        check("SavingsAccount", new SavingsAccount("A1", 4.0).describe(), "Account A1 (savings, 4.0%)");
+        Account a = new SavingsAccount("B7", 2.5);
+        check("through an Account variable", a.describe(), "Account B7 (savings, 2.5%)");
+    }
+}
+=== Ex5_Payroll
+// TITLE: Boss: payroll
+// TASK: Three kinds of Employee, each with its own pay():
+// TASK:   Salaried: the monthly salary.
+// TASK:   Hourly: rate * hours, but hours over 40 pay 1.5x the rate.
+// TASK:   Commissioned: base + 10% of sales.
+// TASK: totalPayroll(staff) adds up everyone's pay. topEarner(staff) returns the name of the highest paid.
+public class Ex5_Payroll {
+
+    static class Employee {
+        String name;
+        Employee(String name) { this.name = name; }
+        double pay() { return 0; }
+    }
+
+    static class Salaried extends Employee {
+        double monthly;
+        Salaried(String name, double monthly) { super(name); this.monthly = monthly; }
+        //>>
+        @Override
+        double pay() { return monthly; }
+        //<<
+    }
+
+    static class Hourly extends Employee {
+        double rate, hours;
+        Hourly(String name, double rate, double hours) { super(name); this.rate = rate; this.hours = hours; }
+        //>>
+        @Override
+        double pay() {
+            if (hours <= 40) return rate * hours;
+            return rate * 40 + rate * 1.5 * (hours - 40);
+        }
+        //<<
+    }
+
+    static class Commissioned extends Employee {
+        double base, sales;
+        Commissioned(String name, double base, double sales) { super(name); this.base = base; this.sales = sales; }
+        //>>
+        @Override
+        double pay() { return base + sales * 0.10; }
+        //<<
+    }
+
+    static double totalPayroll(Employee[] staff) {
+        //>>
+        double total = 0;
+        for (Employee e : staff) total += e.pay();
+        return total;
+        //<< return 0;
+    }
+
+    static String topEarner(Employee[] staff) {
+        //>>
+        Employee best = staff[0];
+        for (Employee e : staff) {
+            if (e.pay() > best.pay()) best = e;
+        }
+        return best.name;
+        //<< return "";
+    }
+
+    static void tests() {
+        Employee[] staff = {
+                new Salaried("Asha", 5000),
+                new Hourly("Ben", 20, 45),
+                new Commissioned("Chen", 3000, 40000)};
+        check("Hourly 20/h x 45h", staff[1].pay(), 950.0);
+        check("Commissioned 3000 + 10% of 40000", staff[2].pay(), 7000.0);
+        check("totalPayroll", totalPayroll(staff), 12950.0);
+        check("topEarner", topEarner(staff), "Chen");
+    }
+}

@@ -1,0 +1,151 @@
+=== Ex1_CountUnique
+// TITLE: How many different ones?
+// TASK: countUnique(items) returns how many DIFFERENT items there are. ["a","b","a","c","b"] -> 3.
+// HINT: A HashSet keeps only one copy of each item: new HashSet<>(items).size()
+import java.util.*;
+
+public class Ex1_CountUnique {
+
+    static int countUnique(List<String> items) {
+        //>>
+        return new HashSet<>(items).size();
+        //<< return -1;
+    }
+
+    static void tests() {
+        check("a,b,a,c,b", countUnique(List.of("a", "b", "a", "c", "b")), 3);
+        check("x", countUnique(List.of("x")), 1);
+        check("empty", countUnique(List.of()), 0);
+    }
+}
+=== Ex2_FirstDuplicate
+// TITLE: Spot the first repeat
+// TASK: firstDuplicate(items) returns the first item that shows up a second time, or null if none do.
+// TASK: ["tea","coffee","juice","coffee","tea"] -> "coffee"
+// HINT: seen.add(x) returns false when x was already in the set. That's your signal.
+import java.util.*;
+
+public class Ex2_FirstDuplicate {
+
+    static String firstDuplicate(List<String> items) {
+        //>>
+        Set<String> seen = new HashSet<>();
+        for (String s : items) {
+            if (!seen.add(s)) return s;
+        }
+        return null;
+        //<< return "";
+    }
+
+    static void tests() {
+        check("drinks", firstDuplicate(List.of("tea", "coffee", "juice", "coffee", "tea")), "coffee");
+        check("no repeats", firstDuplicate(List.of("a", "b", "c")), null);
+        check("empty", firstDuplicate(List.of()), null);
+    }
+}
+=== Ex3_SetMath
+// TITLE: Set math: both, either, only
+// TASK: Return TreeSets (sorted). Don't change a or b: copy first.
+// TASK: both(a, b) = in a AND b.  either(a, b) = in a OR b.  onlyInA(a, b) = in a but NOT b.
+// HINT: Set<Integer> out = new TreeSet<>(a);  then out.retainAll(b) / out.addAll(b) / out.removeAll(b)
+import java.util.*;
+
+public class Ex3_SetMath {
+
+    static Set<Integer> both(Set<Integer> a, Set<Integer> b) {
+        //>>
+        Set<Integer> out = new TreeSet<>(a);
+        out.retainAll(b);
+        return out;
+        //<< return new TreeSet<>();
+    }
+
+    static Set<Integer> either(Set<Integer> a, Set<Integer> b) {
+        //>>
+        Set<Integer> out = new TreeSet<>(a);
+        out.addAll(b);
+        return out;
+        //<< return new TreeSet<>();
+    }
+
+    static Set<Integer> onlyInA(Set<Integer> a, Set<Integer> b) {
+        //>>
+        Set<Integer> out = new TreeSet<>(a);
+        out.removeAll(b);
+        return out;
+        //<< return new TreeSet<>();
+    }
+
+    static void tests() {
+        Set<Integer> a = Set.of(1, 2, 3, 4), b = Set.of(3, 4, 5);
+        check("both", both(a, b), "[3, 4]");
+        check("either", either(a, b), "[1, 2, 3, 4, 5]");
+        check("onlyInA", onlyInA(a, b), "[1, 2]");
+        check("a unchanged", new TreeSet<>(a), "[1, 2, 3, 4]");
+    }
+}
+=== Ex4_WhichSet
+// TITLE: Pick the right Set
+// TASK: uniqueInOrder(items): each item once, in FIRST-SEEN order  -> use a LinkedHashSet.
+// TASK: sortedUnique(items): each item once, SORTED                  -> use a TreeSet.
+// TASK: Both return a List.
+import java.util.*;
+
+public class Ex4_WhichSet {
+
+    static List<String> uniqueInOrder(List<String> items) {
+        //>>
+        return new ArrayList<>(new LinkedHashSet<>(items));
+        //<< return new ArrayList<>(new HashSet<>(items));
+    }
+
+    static List<String> sortedUnique(List<String> items) {
+        //>>
+        return new ArrayList<>(new TreeSet<>(items));
+        //<< return new ArrayList<>(new HashSet<>(items));
+    }
+
+    static void tests() {
+        List<String> items = List.of("pear", "fig", "apple", "fig", "pear", "kiwi");
+        check("uniqueInOrder", uniqueInOrder(items), "[pear, fig, apple, kiwi]");
+        check("sortedUnique", sortedUnique(items), "[apple, fig, kiwi, pear]");
+    }
+}
+=== Ex5_BadgeLog
+// TITLE: Boss: badge log (Karat classic)
+// TASK: records[i] = {name, "enter" or "exit"}, in time order. Everyone starts outside.
+// TASK: Return two SORTED lists:
+// TASK:   [0] people who entered without exiting (entered while already inside, or still inside at the end)
+// TASK:   [1] people who exited without entering (exited while outside)
+// HINT: Set<String> inside. inside.add(name) returns false if they were already in; inside.remove(name) returns false if they weren't.
+import java.util.*;
+
+public class Ex5_BadgeLog {
+
+    static List<List<String>> badgeProblems(String[][] records) {
+        //>>
+        Set<String> inside = new HashSet<>();
+        Set<String> noExit = new TreeSet<>(), noEnter = new TreeSet<>();
+        for (String[] r : records) {
+            String name = r[0];
+            if (r[1].equals("enter")) {
+                if (!inside.add(name)) noExit.add(name);
+            } else {
+                if (!inside.remove(name)) noEnter.add(name);
+            }
+        }
+        noExit.addAll(inside);
+        return List.of(new ArrayList<>(noExit), new ArrayList<>(noEnter));
+        //<< return List.of(List.of(), List.of());
+    }
+
+    static void tests() {
+        String[][] log = {
+                {"Ravi", "enter"}, {"Mei", "exit"}, {"Ravi", "exit"}, {"Ana", "enter"},
+                {"Ana", "enter"}, {"Ana", "exit"}, {"Joe", "enter"}, {"Mei", "enter"}, {"Mei", "exit"}};
+        List<List<String>> bp = badgeProblems(log);
+        check("entered without exiting", bp.get(0), "[Ana, Joe]");
+        check("exited without entering", bp.get(1), "[Mei]");
+        check("clean log", badgeProblems(new String[][]{{"Ana", "enter"}, {"Ana", "exit"}}), "[[], []]");
+    }
+}
