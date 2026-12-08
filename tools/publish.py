@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / ".site-repo"
@@ -55,6 +56,10 @@ def main():
         else:
             shutil.copy2(p, dest)
     (SITE / "config.js").write_text(public_config(), encoding="utf-8")
+    # a new ?v= on every publish, so browsers and phones don't keep an old cached config.js
+    page = SITE / "index.html"
+    page.write_text(page.read_text(encoding="utf-8").replace(
+        'src="config.js"', f'src="config.js?v={int(time.time())}"'), encoding="utf-8", newline="\n")
     (SITE / ".nojekyll").write_text("", encoding="utf-8")
     git("add", "-A")
     if subprocess.run(["git", "-C", str(SITE), "diff", "--cached", "--quiet"]).returncode == 0:
