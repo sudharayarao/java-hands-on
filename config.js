@@ -1,3 +1,3 @@
-// The Google Sheet tracker: the Apps Script web app's /exec URL and optional passphrase.
-// Blank in the public copy. Open the page with ?api=<URL> (and &key=<passphrase>) once, or use "Connect sheet".
-window.TRACKER = { api: '', key: '' };
+// The Google Sheet tracker. Reading progress is open; changing it needs the passphrase,
+// which is not published. Enter it under "Connect sheet" to tick exercises on this page.
+window.TRACKER = { api: 'https://script.google.com/macros/s/AKfycbxgP0AprKRAs0ZLgeg4uJLq8gfEKqrVnY6Z26F1xalZ5LqeeaU0GHI4_wNG43sA2rNg/exec', key: '' };

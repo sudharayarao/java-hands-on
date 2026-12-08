@@ -10,7 +10,8 @@
     python check.py sync         push local progress to the sheet and pull the sheet's back
     python check.py connect URL [KEY]   save the Apps Script /exec URL (and passphrase) in config.js
 
-An exercise is ticked when every check in it prints PASS. Progress is kept in progress.json
+Your exercise file holds only your code. Its checks are in tests/ (same folder name, ExN_Name_Test.java):
+check.py compiles the two together and runs the checks. An exercise is ticked when every check prints PASS. Progress is kept in progress.json
 and, when connected, in the Google Sheet (the labs page reads the sheet).
 """
 import datetime
@@ -19,6 +20,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 import urllib.parse
 import urllib.request
 
@@ -126,14 +128,29 @@ def status(cat, p):
         print("\nAll 100 done. You're Java-ready! 🎉")
 
 
+def compile_and_run(exercise, test):
+    """Compile an exercise file with its test file and run the test. Returns everything printed."""
+    exercise, test = pathlib.Path(exercise), pathlib.Path(test)
+    shown = lambda f: str(f.relative_to(ROOT)) if f.is_relative_to(ROOT) else str(f)
+    with tempfile.TemporaryDirectory() as out:
+        c = subprocess.run(["javac", "-encoding", "UTF-8", "-nowarn", "-d", out, shown(exercise), shown(test)],
+                           capture_output=True, text=True, cwd=ROOT, timeout=180)
+        if c.returncode != 0:
+            msg = (c.stdout + c.stderr).rstrip()
+            if "_Test.java" in msg:
+                msg += ("\n  (the checks couldn't use your code: don't rename the class or the methods,"
+                        " and keep their parameters as they were)")
+            return msg
+        r = subprocess.run(["java", "-cp", out, test.stem], capture_output=True, text=True, cwd=ROOT, timeout=180)
+        return (r.stdout + r.stderr).rstrip()
+
+
 def run_one(e):
-    p = subprocess.run(["java", e["file"]], capture_output=True, text=True, cwd=ROOT, timeout=180)
-    out = (p.stdout + p.stderr).rstrip()
-    m = re.search(r"^RESULT \S+ (PASS|FAIL) (\d+)/(\d+)", p.stdout, re.M)
-    shown = "\n".join(l for l in out.splitlines() if not l.startswith("RESULT "))
-    print(shown)
+    out = compile_and_run(ROOT / e["file"], ROOT / e["test"])
+    m = re.search(r"^RESULT \S+ (PASS|FAIL) (\d+)/(\d+)", out, re.M)
+    print("\n".join(l for l in out.splitlines() if not l.startswith("RESULT ")))
     if not m:
-        print("  (it didn't compile or it crashed: read the first error above, it names the line)")
+        print("  (it didn't compile or it crashed: read the first error above, it names the file and line)")
         return False
     return m.group(1) == "PASS"
 

@@ -2,7 +2,8 @@
 
 20 labs, from "Hello, Java!" to threads. Each lab has a short comic, the big idea, the simplest example,
 and **5 practice exercises in order: Warm-up → Easy → Medium → Challenge → Boss**. That makes 100 small
-programs, each with built-in checks that print PASS or FAIL.
+programs. Each exercise file is short: the task, a hint, and the method you fill in. The checks that print
+PASS or FAIL are kept separately in `tests/`, so you never need to open them.
 
 Open **`index.html`** in a browser. Click a tile to open its lesson. The progress bar shows what's done and what's left.
 Progress is saved to the Google Sheet tracker (or, before the sheet is connected, in your browser).
@@ -10,17 +11,12 @@ Progress is saved to the Google Sheet tracker (or, before the sheet is connected
 ## On the phone
 
 The page is online at **<https://sudharayarao.dev/java-hands-on/>** (GitHub Pages, repo `sudharayarao/java-hands-on`).
-The public copy doesn't include the Sheet URL, so on each new phone or browser, open this link **once**.
-It saves the URL in that browser, and progress then syncs with the same Sheet:
-
-```
-https://sudharayarao.dev/java-hands-on/?api=<the Apps Script /exec URL>
-```
-
-(If you set an `ACCESS_KEY`, add `&key=<passphrase>`.) Read the lessons and tick exercises on the phone; write and run the code on the laptop.
+It shows your progress from the Google Sheet on any phone or browser, with no setup. Visitors can look, but only
+`check.py` can change progress: it sends the passphrase saved in `config.js`, and the passphrase is never published.
+To tick exercises by hand on a page, click **⚙ Connect sheet** there and enter the passphrase once.
 
 After changing anything here, publish it again with `python tools/publish.py`. It copies this folder to the
-public repo, leaving out `progress.json` and the Sheet URL.
+public repo, leaving out `progress.json` and the passphrase.
 
 ## How to do an exercise
 
@@ -31,7 +27,8 @@ public repo, leaving out `progress.json` and the Sheet URL.
    python check.py 1.1
    ```
    When every check prints PASS, the exercise is ticked in `progress.json` and in the Google Sheet.
-   (`java lab01-hello-java/Ex1_SayHello.java` just runs it, without recording anything.)
+   `check.py` compiles your file together with its checks from `tests/` and runs them.
+   (The exercise files have no `main`, so VS Code's Run button won't run them. Use `check.py`.)
 4. Stuck for 20 minutes? The answer is in `solutions/` under the same path.
 
 ## Commands
@@ -73,8 +70,8 @@ It already has the **Progress** tab (one row per exercise) and the **Dashboard**
 4. Connect both sides:
    - the page: click **⚙ Connect sheet** and paste the URL
    - check.py: `python check.py connect <URL>` (writes `config.js`, which the page also reads)
-5. Optional passphrase: in Apps Script, **Project Settings → Script properties**, add `ACCESS_KEY`.
-   Then give the same passphrase in step 4.
+5. Passphrase: in Apps Script, **Project Settings → Script properties**, add `ACCESS_KEY` with the `key` value
+   from `config.js`. Anyone can then read progress, but only requests that carry the passphrase can change it.
 
 After you change `Code.gs`: **Deploy → Manage deployments → Edit → Version: New version → Deploy**.
 
@@ -89,7 +86,8 @@ exercises.js          the exercise list (written by tools/build.py)
 config.js             the sheet URL and passphrase (written by check.py connect)
 check.py              runs exercises, records progress, syncs the sheet
 progress.json         your progress (commit it)
-labNN-topic/          the exercises you edit
+labNN-topic/          the exercises you edit (just the task and your code)
+tests/                the checks for each exercise (written by tools/build.py; don't edit)
 solutions/            the answer key
 apps-script/Code.gs   the Google Sheet backend
 tools/                build.py and the answer-key sources (tools/src/labNN.txt)
@@ -97,6 +95,6 @@ tools/                build.py and the answer-key sources (tools/src/labNN.txt)
 
 ### Changing an exercise
 
-Edit `tools/src/labNN.txt` (answers go between `//>>` and `//<<`), then run `python tools/build.py --test`.
-It rebuilds the exercises and solutions, checks that every solution passes and that every blank exercise
-compiles and fails. **It overwrites the `labNN-*` files**, so commit your own work first.
+Edit `tools/src/labNN.txt` (answers go between `//>>` and `//<<`; `static void tests()` must be the last method),
+then run `python tools/build.py --test`. It rebuilds the exercises, solutions and `tests/`, checks that every
+solution passes and that every blank exercise compiles and fails. **It overwrites the `labNN-*` files**, so commit your own work first.

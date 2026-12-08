@@ -8,8 +8,9 @@
 //   4. Paste the URL into the labs page (the "Connect sheet" button), or run:
 //        python check.py connect <the /exec URL>
 //
-// Optional passphrase: Project Settings > Script properties > ACCESS_KEY. When set, every request must send it,
-// so a stranger with the URL can't read or change anything. Give the same key to the page and to check.py.
+// Passphrase: Project Settings > Script properties > ACCESS_KEY. Reading progress is open (the public labs page
+// shows it on any phone or browser), but every change must send the key, so a stranger with the URL can only look.
+// check.py has the key in config.js (never published); on the page, enter it under "Connect sheet" to tick there.
 //
 // After changing this file: Deploy > Manage deployments > Edit (pencil) > Version: New version > Deploy.
 //
@@ -25,7 +26,7 @@ const ID_RE = /^L(\d{2})E([1-5])$/;
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
-  return respond(p, (q) => {
+  return respond(p, false, (q) => {
     switch (q.action || 'getData') {
       case 'getData': return getData();
       case 'ping': return { success: true };
@@ -38,7 +39,7 @@ function doGet(e) {
 function doPost(e) {
   let body = {};
   try { body = JSON.parse((e.postData && e.postData.contents) || '{}'); } catch (err) { /* handled below */ }
-  return respond(body, (p) => {
+  return respond(body, true, (p) => {
     switch (p.action) {
       case 'set': return withLock(() => setItems(p.items || [], p.source || 'page'));
       default: return { success: false, error: 'Unknown action' };
@@ -46,11 +47,11 @@ function doPost(e) {
   });
 }
 
-function respond(p, fn) {
+function respond(p, needsKey, fn) {
   let out;
   try {
     const key = PropertiesService.getScriptProperties().getProperty('ACCESS_KEY');
-    if (key && String(p.key || '') !== key) out = { success: false, error: 'locked' };
+    if (needsKey && key && String(p.key || '') !== key) out = { success: false, error: 'locked' };
     else out = fn(p);
   } catch (err) {
     out = { success: false, error: String((err && err.message) || err) };

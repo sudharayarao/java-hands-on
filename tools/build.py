@@ -8,13 +8,18 @@
 Source format (tools/src/labNN.txt): one or more files, each starting with a line
 "=== ClassName". Inside a file, the answer goes between "//>>" and "//<<"; whatever
 follows "//<<" on that line is the placeholder the exercise gets (e.g. "return 0;").
-Each file defines "static void tests()"; the checker and main() are added here.
+Each file defines "static void tests()" as its last method. The build moves tests() out
+into tests/labNN-topic/ExN_Name_Test.java (a class that extends the exercise, plus the
+checker), so the file Sudha edits holds only the task and the code to fill in.
 """
 import json
 import pathlib
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from check import compile_and_run  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools" / "src"
@@ -44,8 +49,12 @@ LABS = [
 ]
 LEVELS = ["Warm-up", "Easy", "Medium", "Challenge", "Boss"]
 
-CHECKER = '''
-    // ============================ checker: don't edit below this line ============================
+TEST = '''// The checks for {path}. Written by tools/build.py: you don't need to open or edit this file.
+// Run them with:  python check.py {spec}
+{imports}public class {cls}_Test extends {cls} {{
+
+{tests}
+    // ------------------------------------------------------------------ checker
     static final String ID = "{id}";
     static int passed = 0, failed = 0;
 
@@ -122,23 +131,42 @@ def keep_answers(body):
     return "\n".join(l for l in body.splitlines() if l.strip() not in ("//>>",) and not l.strip().startswith("//<<")) + "\n"
 
 
-def finish(body, ex_id, title, run_path):
+def split_tests(body):
+    """(exercise code without tests(), the tests() method)."""
     lines = body.rstrip().splitlines()
-    assert lines[-1].strip() == "}", "file must end with the class's closing brace"
-    # header: insert lab/level line on top and RUN line after the comment block
+    start = next(i for i, l in enumerate(lines) if l.startswith("    static void tests()"))
+    end = next(i for i in range(start + 1, len(lines)) if lines[i] == "    }")
+    assert [l for l in lines[end + 1:] if l.strip()] == ["}"], "tests() must be the class's last method"
+    code = lines[:start]
+    while code and not code[-1].strip():
+        code.pop()
+    return "\n".join(code + ["}"]) + "\n", "\n".join(lines[start:end + 1]) + "\n"
+
+
+def finish(code, ex_id, title):
+    """The exercise (or solution) file: a short header, then the code."""
+    lines = code.splitlines()
     head = []
     i = 0
     while i < len(lines) and lines[i].startswith("//"):
-        head.append(lines[i])
+        if not lines[i].startswith("// TITLE:"):
+            head.append(lines[i])
         i += 1
-    rest = lines[i:-1]
     lab, ex = int(ex_id[1:3]), int(ex_id[4])
-    top = [f"// Lab {lab:02d} · Exercise {ex} of 5 · {LEVELS[ex - 1]}"] + head + [
-        f"// RUN:  java {run_path}      (from the java-hands-on folder)",
-        "// Or:   python check.py " + f"{lab}.{ex}" + "   (runs it and records your progress)",
+    level = LEVELS[ex - 1]
+    name = title if title.lower().startswith(level.lower() + ":") else f"{level} · {title}"
+    top = [f"// Lab {lab:02d} · Exercise {ex} of 5 · {name}", "//"] + head + [
+        "//",
+        f"// Check it:  python check.py {lab}.{ex}      (from the java-hands-on folder)",
     ]
-    checker = CHECKER.format(id=ex_id, title=title.replace('"', '\\"'))
-    return "\n".join(top + rest) + "\n" + checker
+    return "\n".join(top + lines[i:]) + "\n"
+
+
+def test_file(code, tests, cls, ex_id, title, path):
+    lab, ex = int(ex_id[1:3]), int(ex_id[4])
+    imports = "".join(l + "\n" for l in code.splitlines() if l.startswith("import "))
+    return TEST.format(path=path, spec=f"{lab}.{ex}", imports=imports, cls=cls, tests=tests, id=ex_id,
+                       title=title.replace('"', '\\"'))
 
 
 def header_info(body):
@@ -176,14 +204,19 @@ def build():
             ex_id = f"L{num:02d}E{ex}"
             title, task, hint = header_info(body)
             run_path = f"{folder}/{cls}.java"
-            student = finish(strip_answers(body), ex_id, title, run_path)
-            answer = finish(keep_answers(body), ex_id, title, f"solutions/{run_path}")
-            for base, text in ((ROOT / folder, student), (ROOT / "solutions" / folder, answer)):
-                base.mkdir(parents=True, exist_ok=True)
-                (base / f"{cls}.java").write_text(text, encoding="utf-8", newline="\n")
+            test_path = f"tests/{folder}/{cls}_Test.java"
+            code, tests = split_tests(body)
+            out = {
+                ROOT / run_path: finish(strip_answers(code), ex_id, title),
+                ROOT / "solutions" / run_path: finish(keep_answers(code), ex_id, title),
+                ROOT / test_path: test_file(code, tests, cls, ex_id, title, run_path),
+            }
+            for path, text in out.items():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8", newline="\n")
             entry["exercises"].append({
                 "id": ex_id, "n": ex, "level": LEVELS[ex - 1], "title": title,
-                "task": task, "hint": hint, "file": run_path,
+                "task": task, "hint": hint, "file": run_path, "test": test_path,
             })
     js = "// Written by tools/build.py from tools/src/. Don't edit by hand.\nwindow.EXERCISES = " + \
         json.dumps(catalog, indent=1, ensure_ascii=False) + ";\n"
@@ -191,10 +224,10 @@ def build():
     return catalog
 
 
-def run(path):
-    p = subprocess.run(["java", str(path)], capture_output=True, text=True, cwd=ROOT, timeout=120)
-    m = re.search(r"^RESULT (\S+) (PASS|FAIL) (\d+)/(\d+)", p.stdout, re.M)
-    return (m.group(2) if m else "ERROR"), p.stdout + p.stderr
+def run(path, test_path):
+    out = compile_and_run(path, ROOT / test_path)
+    m = re.search(r"^RESULT (\S+) (PASS|FAIL) (\d+)/(\d+)", out, re.M)
+    return (m.group(2) if m else "ERROR"), out
 
 
 def test(catalog, only=None):
@@ -203,8 +236,8 @@ def test(catalog, only=None):
         if only and num not in only:
             continue
         for e in entry["exercises"]:
-            sol, out1 = run(ROOT / "solutions" / e["file"])
-            stu, out2 = run(ROOT / e["file"])
+            sol, out1 = run(ROOT / "solutions" / e["file"], e["test"])
+            stu, out2 = run(ROOT / e["file"], e["test"])
             ok = sol == "PASS" and stu == "FAIL"
             print(f"{e['id']}  solution {sol:5}  exercise {stu:5}  {'ok' if ok else '<-- PROBLEM'}")
             if not ok:

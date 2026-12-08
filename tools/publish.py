@@ -4,11 +4,12 @@
     python tools/publish.py
 
 Copies this folder into a local clone of the sudharayarao/java-hands-on repo (.site-repo/), commits and pushes.
-Left out of the public copy: your progress.json, and the Sheet URL in config.js (published blank),
-so strangers can't write to your tracker. On a phone, open the page once with ?api=<the /exec URL>
-and it remembers the URL on that phone.
+Left out of the public copy: your progress.json and the passphrase in config.js. The Sheet URL IS published,
+so every phone and browser shows your progress; the sheet only accepts changes that carry the passphrase
+(ACCESS_KEY in Apps Script), so visitors can look but not tick.
 """
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -17,11 +18,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / ".site-repo"
 REPO = "https://github.com/sudharayarao/java-hands-on.git"
 SKIP = {".site-repo", "progress.json", "__pycache__", ".git"}
-BLANK_CONFIG = (
-    "// The Google Sheet tracker: the Apps Script web app's /exec URL and optional passphrase.\n"
-    "// Blank in the public copy. Open the page with ?api=<URL> (and &key=<passphrase>) once, or use \"Connect sheet\".\n"
-    "window.TRACKER = { api: '', key: '' };\n"
-)
+
+
+def public_config():
+    """config.js for the public copy: the Sheet URL (reading is open), never the passphrase."""
+    text = (ROOT / "config.js").read_text(encoding="utf-8") if (ROOT / "config.js").exists() else ""
+    m = re.search(r"api:\s*'([^']*)'", text)
+    return (
+        "// The Google Sheet tracker. Reading progress is open; changing it needs the passphrase,\n"
+        "// which is not published. Enter it under \"Connect sheet\" to tick exercises on this page.\n"
+        f"window.TRACKER = {{ api: '{m.group(1) if m else ''}', key: '' }};\n"
+    )
 
 
 def git(*args):
@@ -47,7 +54,7 @@ def main():
             shutil.copytree(p, dest, ignore=shutil.ignore_patterns(*SKIP))
         else:
             shutil.copy2(p, dest)
-    (SITE / "config.js").write_text(BLANK_CONFIG, encoding="utf-8")
+    (SITE / "config.js").write_text(public_config(), encoding="utf-8")
     (SITE / ".nojekyll").write_text("", encoding="utf-8")
     git("add", "-A")
     if subprocess.run(["git", "-C", str(SITE), "diff", "--cached", "--quiet"]).returncode == 0:

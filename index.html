@@ -287,8 +287,11 @@
       const d = await r.json();
       if (!d.success) throw new Error(d.error === 'locked' ? 'wrong passphrase' : d.error);
       applyRemote(d.done || {});
-      await flush();
-      pill('ok', 'Sheet: synced ✓');
+      try { await flush(); } catch (err) {
+        if (err.message !== 'locked') throw err;
+        applyRemote(d.done || {});
+      }
+      pill('ok', KEY ? 'Sheet: synced ✓' : 'Sheet: synced ✓ · view only');
     } catch (err) {
       pill('warn', 'Sheet: offline · saved in this browser');
       console.warn('sheet pull failed', err);
@@ -300,6 +303,11 @@
     if (!API || !items.length) return;
     const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'set', items, key: KEY, source: 'page' }) });
     const d = await r.json();
+    if (d.error === 'locked') { // view-only browser: the sheet stays as it is, so drop the local ticks
+      pending = {};
+      save();
+      throw new Error('locked');
+    }
     if (!d.success) throw new Error(d.error);
     items.forEach((it) => { if (pending[it.id] === it.done) delete pending[it.id]; });
     applyRemote(d.done || {});
@@ -316,7 +324,14 @@
     if (!API) return;
     pill('warn', 'Sheet: saving…');
     try { await flush(); pill('ok', 'Sheet: synced ✓'); render(); }
-    catch (err) { pill('warn', 'Sheet: offline · will retry'); console.warn('sheet save failed', err); }
+    catch (err) {
+      if (err.message === 'locked') {
+        toast('View only here: ticks come from check.py. To tick on this page, add the passphrase under ⚙ Connect sheet.');
+        await pull();
+        return;
+      }
+      pill('warn', 'Sheet: offline · will retry'); console.warn('sheet save failed', err);
+    }
   }
   function today() {
     const d = new Date();
